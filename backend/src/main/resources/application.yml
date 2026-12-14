@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: kipegg-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/kipegg}
+    username: ${DATABASE_USERNAME:kipegg}
+    password: ${DATABASE_PASSWORD:kipegg_local_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+server:
+  port: ${PORT:8080}
+kipegg:
+  cors:
+    allowed-origin: ${ADMIN_CORS_ORIGIN:http://localhost:5173}
