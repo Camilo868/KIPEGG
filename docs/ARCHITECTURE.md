@@ -12,6 +12,9 @@ flowchart TB
     DOMAIN --> AUDIT[Auditoría]
     DOMAIN --> METRICS[Indicadores]
     METRICS --> ASSISTANT[Asistente virtual]
+    ASSISTANT --> OBS[Observabilidad de agentes]
+    OBS --> POLICY[Ward / gobierno]
+    OBS --> EVAL[Weave / evaluación]
 ```
 
 ## Modelo de datos
@@ -112,6 +115,8 @@ POST /api/v1/assistant/threads/{threadId}/messages
 ```
 
 El asistente será de consulta en el MVP: no crea ventas, modifica registros ni ejecuta acciones sin confirmación explícita.
+
+La instrumentación del asistente es opcional y vendor-neutral. OpenTelemetry define la correlación; Ward y W&B Weave se conectan como proveedores de gobierno, trazas o evaluación según el ambiente. Consulta [Observabilidad de agentes](OBSERVABILITY.md).
 
 ### Errores
 

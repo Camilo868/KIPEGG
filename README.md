@@ -34,5 +34,8 @@ cd apps/mobile && flutter pub get && flutter run
 - [Visión, procesos y MVP](docs/PRODUCT.md)
 - [Arquitectura, modelo de datos y API](docs/ARCHITECTURE.md)
 - [Flujos operativos y casos de uso](docs/WORKFLOWS.md)
+- [Método ODD + SDD](docs/SDD-ODD.md)
+- [Especificación SDD](docs/specs/TEMPLATE.md)
+- [Observabilidad de agentes](docs/OBSERVABILITY.md)
 
 El trabajo funcional se desglosa en [issues de GitHub](https://github.com/Camilo868/KIPEGG/issues) y se desarrolla en la rama `develop`.

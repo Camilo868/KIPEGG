@@ -16,3 +16,11 @@ server:
 kipegg:
   cors:
     allowed-origin: ${ADMIN_CORS_ORIGIN:http://localhost:5173}
+  observability:
+    agent:
+      enabled: ${KIPEGG_AGENT_OBSERVABILITY_ENABLED:false}
+      provider: ${KIPEGG_AGENT_OBSERVABILITY_PROVIDER:none}
+      endpoint: ${KIPEGG_AGENT_OBSERVABILITY_ENDPOINT:}
+      service-name: ${KIPEGG_AGENT_SERVICE_NAME:kipegg-agent}
+      capture-inputs: ${KIPEGG_AGENT_CAPTURE_INPUTS:false}
+      capture-outputs: ${KIPEGG_AGENT_CAPTURE_OUTPUTS:false}
