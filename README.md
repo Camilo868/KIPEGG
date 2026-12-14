@@ -36,6 +36,7 @@ ward check
 
 - [Visión, procesos y MVP](docs/PRODUCT.md)
 - [Arquitectura, modelo de datos y API](docs/ARCHITECTURE.md)
+- [Modelo PostgreSQL](docs/DATA_MODEL.md) y [contratos REST con OpenAPI](docs/API.md)
 - [Flujos operativos y casos de uso](docs/WORKFLOWS.md)
 - [Método ODD + SDD](docs/SDD-ODD.md)
 - [Guía de implementación del equipo y guías individuales](docs/implementacion/README.md)

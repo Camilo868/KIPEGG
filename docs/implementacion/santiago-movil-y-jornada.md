@@ -11,7 +11,7 @@ Tu recorrido empieza con una app que puede probarse con respuestas simuladas. Te
 
 ## Coordinación y entrega
 
-- **Camilo y Stevens** confirman los lotes accesibles, los errores y el tratamiento de una sesión vencida. Acuerda la idempotencia con Camilo desde US-05.
+- **Camilo y Stevens** validan los lotes accesibles y una sesión vencida. Usa la respuesta `fields` para errores de formulario. Persiste `Idempotency-Key` y el contenido del borrador desde US-05. [Contrato de jornada y reintentos](../API.md#reintentos-permisos-y-correcciones)
 - **Danilo** acuerda contigo la transacción que aplica la mortalidad y cuándo la producción alimenta el inventario. Comparte con **Andrea** los datos de prueba de la jornada.
 - Para P0, ejecuta `flutter analyze`, `flutter test` y las pruebas del backend que cubren US-06. Demuestra la jornada válida y la duplicada. Registra el tiempo del recorrido para contrastarlo con la meta de dos minutos. Para P2, demuestra el ciclo en modo avión, reapertura y sincronización con la API.
 - Con **Camilo**, configura la URL HTTPS de la API por ambiente y verifica el recorrido con la compilación de pruebas contra staging en AWS. Conserva compatibilidad con las versiones móviles ya distribuidas cuando se promueve un cambio de API. [Despliegue en AWS](despliegue-aws.md)

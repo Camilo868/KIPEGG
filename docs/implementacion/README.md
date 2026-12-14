@@ -12,7 +12,7 @@ El primer flujo que debe funcionar de punta a punta es el de una granja que regi
 | [Santiago](santiago-movil-y-jornada.md) | US-13, US-06, US-05, US-19 | Flutter, validaciones, jornada y trabajo sin conexión |
 | [Andrea](andrea-panel-y-reportes.md) | US-14, US-10, US-11 | Producto, panel React, dashboard y reportes |
 
-Andrea también lleva [EPIC-00](https://github.com/Camilo868/KIPEGG/issues/1) y [DOC-01](https://github.com/Camilo868/KIPEGG/issues/2). Las guías enlazan a las [historias en GitHub](https://github.com/Camilo868/KIPEGG/issues), donde se marcan los criterios de aceptación.
+Andrea también lleva [EPIC-00](https://github.com/Camilo868/KIPEGG/issues/1) y [DOC-01](https://github.com/Camilo868/KIPEGG/issues/2). Las [historias en GitHub](https://github.com/Camilo868/KIPEGG/issues) se verifican contra el [modelo de datos](../DATA_MODEL.md) y los [contratos REST](../API.md).
 
 ## Orden de trabajo
 

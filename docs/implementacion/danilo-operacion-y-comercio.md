@@ -4,10 +4,10 @@ Tu trabajo conecta lo que sale del galpón con lo que se vende y lo que cuesta p
 
 ## En qué orden trabajar
 
-1. **[US-04 · Movimientos de población](https://github.com/Camilo868/KIPEGG/issues/6).** Acuerda con Stevens el lote activo y con Santiago el punto donde se aplica la mortalidad. Registra movimiento y cambio de población en una sola transacción. Verifica altas, bajas, transferencias válidas y salidas que exceden las aves disponibles. La migración V1 admite mortalidad, ingresos por adición y salidas por traslado. Coordina con Camilo cómo incluir `TRANSFER_IN` antes de integrar la historia.
-2. **[US-07 · Inventario](https://github.com/Camilo868/KIPEGG/issues/9).** Empieza con jornadas confirmadas de prueba. Expón el inventario por clasificación y los filtros acordados. Define con Santiago cuándo cuenta una jornada y con Camilo cómo se asigna una venta a lotes. Esa relación requiere un ajuste del esquema inicial.
-3. **[US-08 · Ventas](https://github.com/Camilo868/KIPEGG/issues/10).** Conecta la venta al inventario. Aclara el precio unitario, la conversión de cartones a unidades y el comportamiento al corregir o anular una venta. Prueba dos ventas simultáneas que compiten por las mismas existencias y confirma que la operación aceptada y el descuento quedan juntos.
-4. **[US-09 · Gastos y costos](https://github.com/Camilo868/KIPEGG/issues/11).** Avanza en paralelo después de acordar los identificadores de granja y lote. Implementa categorías, fecha, monto decimal y auditoría. La asociación opcional al lote y el tratamiento del monto cero requieren una decisión de contrato y esquema antes de integrar la historia.
+1. **[US-04 · Movimientos de población](https://github.com/Camilo868/KIPEGG/issues/6).** Usa la relación única con la jornada para que cada baja se aplique una vez. Un traslado registra `TRANSFER_OUT` y `TRANSFER_IN` con el mismo identificador y la misma transacción.
+2. **[US-07 · Inventario](https://github.com/Camilo868/KIPEGG/issues/9).** Emplea jornadas confirmadas y asignaciones de ventas por lote y clasificación. El saldo se calcula con fecha de corte `asOf`. Coordina la conciliación de ventas antiguas con Camilo.
+3. **[US-08 · Ventas](https://github.com/Camilo868/KIPEGG/issues/10).** Aplica el precio por huevo, asigna todas las unidades a lotes y guarda la capacidad vigente de cartón. El dueño corrige mediante anulación auditada y nueva venta. Prueba dos ventas simultáneas que compitan por las mismas existencias.
+4. **[US-09 · Gastos y costos](https://github.com/Camilo868/KIPEGG/issues/11).** Registra montos positivos como decimales y usa el lote opcional de la misma granja. Aplica el alcance de gastos generales al calcular costo y margen. [Modelo de datos](../DATA_MODEL.md) · [Contrato REST](../API.md)
 
 ## Coordinación y entrega
 

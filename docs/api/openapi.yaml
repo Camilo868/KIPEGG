@@ -1,0 +1,2091 @@
+openapi: "3.1.1"
+info:
+  title: "KipEgg REST API"
+  version: "1.0.0"
+  description: "Contrato objetivo para Flutter y React. Health es la ruta implementada actualmente. Las reglas de transacción y los errores están en docs/API.md."
+servers: [{"url":"/api/v1"}]
+security: [{"bearerAuth":[]}]
+tags: [{"name":"Sistema"},{"name":"Sesión y granjas"},{"name":"Lotes y población"},{"name":"Jornadas"},{"name":"Inventario y ventas"},{"name":"Gastos"},{"name":"Indicadores"},{"name":"Auditoría"},{"name":"Asistente"}]
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: ["Sistema"]
+      summary: "Comprobar el proceso de la API"
+      description: "Acceso Público. Ruta implementada. Comprueba el proceso, no la conexión a PostgreSQL."
+      security: []
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+                service: kipegg-api
+                timestamp: "2026-12-14T15:00:00Z"
+        default:
+          $ref: "#/components/responses/default"
+  /auth/login:
+    post:
+      operationId: login
+      tags: ["Sesión y granjas"]
+      summary: "Iniciar sesión"
+      description: "Acceso Público."
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "429":
+          $ref: "#/components/responses/429"
+        default:
+          $ref: "#/components/responses/default"
+  /farms:
+    get:
+      operationId: listFarms
+      tags: ["Sesión y granjas"]
+      summary: "Listar granjas disponibles"
+      description: "Acceso Usuario autenticado."
+      parameters: [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FarmPage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      operationId: createFarm
+      tags: ["Sesión y granjas"]
+      summary: "Crear una granja"
+      description: "Acceso Usuario autenticado. Crea la membresía OWNER en la misma transacción. Los usuarios se aprovisionan por el equipo."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmInput"
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farm"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: getFarm
+      tags: ["Sesión y granjas"]
+      summary: "Consultar una granja"
+      description: "Acceso OWNER, ADMIN, OPERATOR."
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farm"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    patch:
+      operationId: updateFarm
+      tags: ["Sesión y granjas"]
+      summary: "Actualizar configuración"
+      description: "Acceso OWNER. Cambios parciales. Los históricos conservan moneda y unidades por cartón registradas."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmUpdate"
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Farm"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/members":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: listMembers
+      tags: ["Sesión y granjas"]
+      summary: "Listar usuarios de la granja"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberPage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/members/{userId}":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/UserId"}]
+    put:
+      operationId: setMember
+      tags: ["Sesión y granjas"]
+      summary: "Actualizar membresía de una cuenta existente"
+      description: "Acceso OWNER. Responde 409 si deja la granja sin un OWNER activo."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberInput"
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/lots":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: listLots
+      tags: ["Lotes y población"]
+      summary: "Listar lotes"
+      description: "Acceso OWNER, ADMIN, OPERATOR."
+      parameters: [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LotPage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      operationId: createLot
+      tags: ["Lotes y población"]
+      summary: "Crear un lote"
+      description: "Acceso OWNER, ADMIN."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LotInput"
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lot"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/lots/{lotId}":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/LotId"}]
+    get:
+      operationId: getLot
+      tags: ["Lotes y población"]
+      summary: "Consultar un lote"
+      description: "Acceso OWNER, ADMIN, OPERATOR."
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lot"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/lots/{lotId}/close":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/LotId"}]
+    post:
+      operationId: closeLot
+      tags: ["Lotes y población"]
+      summary: "Cerrar un lote"
+      description: "Acceso OWNER, ADMIN. El cierre guarda motivo, usuario y fecha. La historia del lote queda disponible para lectura."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reason"
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lot"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/lots/{lotId}/population-events":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/LotId"}]
+    get:
+      operationId: listPopulationEvents
+      tags: ["Lotes y población"]
+      summary: "Listar movimientos de población"
+      description: "Acceso OWNER, ADMIN, OPERATOR."
+      parameters: [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PopulationEventPage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      operationId: recordPopulationEvent
+      tags: ["Lotes y población"]
+      summary: "Registrar una adición o mortalidad fuera de la jornada"
+      description: "OPERATOR registra mortalidad. OWNER y ADMIN también registran adiciones. Una mortalidad de jornada se registra únicamente por la ruta de jornadas. Solo OWNER puede corregir un lote cerrado con un ajuste histórico hasta la fecha de cierre."
+      parameters: [{"$ref":"#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdjustmentInput"
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PopulationEvent"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/population-transfers":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    post:
+      operationId: transferPopulation
+      tags: ["Lotes y población"]
+      summary: "Trasladar aves entre lotes de la granja"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferInput"
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transfer"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/lots/{lotId}/daily-records":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/LotId"}]
+    get:
+      operationId: listDailyRecords
+      tags: ["Jornadas"]
+      summary: "Consultar jornadas por período"
+      description: "Acceso OWNER, ADMIN, OPERATOR."
+      parameters: [{"$ref":"#/components/parameters/From"},{"$ref":"#/components/parameters/To"},{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyRecordPage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      operationId: createDailyRecord
+      tags: ["Jornadas"]
+      summary: "Registrar y validar una jornada"
+      description: "Acceso OWNER, ADMIN, OPERATOR. Una jornada por lote y fecha. Las bajas se aplican una sola vez y el saldo de huevos buenos sin clasificar se guarda como UNCLASSIFIED."
+      parameters: [{"$ref":"#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DailyRecordInput"
+            example:
+              recordDate: "2026-12-14"
+              feedKg: "42.50"
+              eggsTotal: 410
+              crackedEggs: 7
+              mortality: 1
+              grades: [{"grade":"A","quantity":120},{"grade":"AA","quantity":180},{"grade":"AAA","quantity":103}]
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyRecord"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/inventory":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: getInventory
+      tags: ["Inventario y ventas"]
+      summary: "Consultar existencias por lote y clasificación"
+      description: "Acceso OWNER, ADMIN. El saldo es acumulado al cierre de la fecha local. Con from, las columnas producido y vendido se limitan a ese período. Un saldo no conciliado devuelve 409."
+      parameters: [{"$ref":"#/components/parameters/AsOf"},{"$ref":"#/components/parameters/FromOptional"},{"$ref":"#/components/parameters/LotFilter"},{"$ref":"#/components/parameters/GradeFilter"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inventory"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/sales":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: listSales
+      tags: ["Inventario y ventas"]
+      summary: "Listar ventas por período"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/From"},{"$ref":"#/components/parameters/To"},{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalePage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      operationId: createSale
+      tags: ["Inventario y ventas"]
+      summary: "Registrar una venta con asignación explícita por lote"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaleInput"
+            example:
+              saleDate: "2026-12-14"
+              customerName: "Consumidor final"
+              items: [{"grade":"A","units":30,"cartons":1,"unitPrice":"800.00","allocations":[{"lotId":"33dbeafe-d93b-4a43-8297-8cbb782df63d","quantity":30}]}]
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sale"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/sales/{saleId}":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/SaleId"}]
+    get:
+      operationId: getSale
+      tags: ["Inventario y ventas"]
+      summary: "Consultar una venta"
+      description: "Acceso OWNER, ADMIN."
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sale"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/sales/{saleId}/void":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/SaleId"}]
+    post:
+      operationId: voidSale
+      tags: ["Inventario y ventas"]
+      summary: "Anular una venta y devolver existencias"
+      description: "Acceso OWNER. Para corregir una venta, se anula la original y se registra una nueva. Las dos acciones quedan auditadas."
+      parameters: [{"$ref":"#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reason"
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sale"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/expenses":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: listExpenses
+      tags: ["Gastos"]
+      summary: "Listar gastos por período"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/From"},{"$ref":"#/components/parameters/To"},{"$ref":"#/components/parameters/LotFilter"},{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpensePage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      operationId: createExpense
+      tags: ["Gastos"]
+      summary: "Registrar un gasto"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseInput"
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/expenses/{expenseId}":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/ExpenseId"}]
+    patch:
+      operationId: updateExpense
+      tags: ["Gastos"]
+      summary: "Corregir un gasto activo"
+      description: "Acceso OWNER, ADMIN. El cuerpo incluye todos los campos editables. Enviar lotId nulo o ausente desvincula el gasto del lote."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseInput"
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/expenses/{expenseId}/void":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/ExpenseId"}]
+    post:
+      operationId: voidExpense
+      tags: ["Gastos"]
+      summary: "Anular un gasto"
+      description: "Acceso OWNER."
+      parameters: [{"$ref":"#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reason"
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/dashboard":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: getDashboard
+      tags: ["Indicadores"]
+      summary: "Consultar indicadores del MVP"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/From"},{"$ref":"#/components/parameters/To"},{"$ref":"#/components/parameters/LotFilter"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Metrics"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/reports/comparison":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: compareReports
+      tags: ["Indicadores"]
+      summary: "Comparar períodos y lotes (P1)"
+      description: "Acceso OWNER, ADMIN. Si compareLotId falta, se usa el mismo alcance de lote del primer período. Exportación en una revisión futura del contrato."
+      parameters: [{"$ref":"#/components/parameters/From"},{"$ref":"#/components/parameters/To"},{"$ref":"#/components/parameters/LotFilter"},{"$ref":"#/components/parameters/CompareFrom"},{"$ref":"#/components/parameters/CompareTo"},{"$ref":"#/components/parameters/CompareLot"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comparison"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/audit-events":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: listAuditEvents
+      tags: ["Auditoría"]
+      summary: "Consultar auditoría de la granja"
+      description: "Acceso OWNER."
+      parameters: [{"$ref":"#/components/parameters/From"},{"$ref":"#/components/parameters/To"},{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEventPage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/assistant/threads":
+    parameters: [{"$ref":"#/components/parameters/FarmId"}]
+    get:
+      operationId: listAssistantThreads
+      tags: ["Asistente"]
+      summary: "Consultar conversaciones propias (P2)"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreadPage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      operationId: createAssistantThread
+      tags: ["Asistente"]
+      summary: "Crear una conversación (P2)"
+      description: "Acceso OWNER, ADMIN."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThreadInput"
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thread"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        default:
+          $ref: "#/components/responses/default"
+  "/farms/{farmId}/assistant/threads/{threadId}/messages":
+    parameters: [{"$ref":"#/components/parameters/FarmId"},{"$ref":"#/components/parameters/ThreadId"}]
+    get:
+      operationId: listAssistantMessages
+      tags: ["Asistente"]
+      summary: "Consultar mensajes de una conversación propia (P2)"
+      description: "Acceso OWNER, ADMIN."
+      parameters: [{"$ref":"#/components/parameters/Cursor"},{"$ref":"#/components/parameters/Limit"}]
+      responses:
+        "200":
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessagePage"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        default:
+          $ref: "#/components/responses/default"
+    post:
+      operationId: askAssistant
+      tags: ["Asistente"]
+      summary: "Hacer una consulta de solo lectura (P2)"
+      description: "Acceso OWNER, ADMIN. El turno devuelve la pregunta y la respuesta persistidas. Cada fuente incluye métrica, período y lote si aplica."
+      parameters: [{"$ref":"#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Prompt"
+      responses:
+        "201":
+          description: "Registro creado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantTurn"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "409":
+          $ref: "#/components/responses/409"
+        "422":
+          $ref: "#/components/responses/422"
+        "429":
+          $ref: "#/components/responses/429"
+        "503":
+          $ref: "#/components/responses/503"
+        default:
+          $ref: "#/components/responses/default"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    FarmId:
+      name: farmId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LotId:
+      name: lotId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SaleId:
+      name: saleId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ExpenseId:
+      name: expenseId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ThreadId:
+      name: threadId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1000
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+    From:
+      name: from
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    FromOptional:
+      name: from
+      in: query
+      schema:
+        type: string
+        format: date
+    To:
+      name: to
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    LotFilter:
+      name: lotId
+      in: query
+      schema:
+        type: string
+        format: uuid
+    GradeFilter:
+      name: grade
+      in: query
+      schema:
+        $ref: "#/components/schemas/Grade"
+    AsOf:
+      name: asOf
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    CompareFrom:
+      name: compareFrom
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    CompareTo:
+      name: compareTo
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    CompareLot:
+      name: compareLotId
+      in: query
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: "UUID estable por envío. Un reintento con el mismo contenido recupera la respuesta original."
+  responses:
+    "400":
+      description: "Solicitud o filtro inválido"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "401":
+      description: "Credenciales inválidas, vencidas o ausentes"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "403":
+      description: "El rol de la granja no permite esta acción"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "404":
+      description: "Recurso inexistente o fuera de la granja autorizada"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "409":
+      description: "Conflicto con el estado actual o la clave de idempotencia"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "422":
+      description: "Datos que incumplen las reglas de negocio"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "429":
+      description: "Límite de solicitudes"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "503":
+      description: "Dependencia temporalmente no disponible"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    default:
+      description: "Error de la API"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Health:
+      type: object
+      required: ["status","service","timestamp"]
+      properties:
+        status:
+          type: string
+          enum: ["ok"]
+        service:
+          type: string
+          enum: ["kipegg-api"]
+        timestamp:
+          type: string
+          format: date-time
+      additionalProperties: false
+    Error:
+      type: object
+      required: ["code","message","traceId"]
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z0-9_]+$"
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+        traceId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        fields:
+          type: array
+          items:
+            type: object
+            required: ["field","message"]
+            properties:
+              field:
+                type: string
+                minLength: 1
+                maxLength: 160
+              message:
+                type: string
+                minLength: 1
+                maxLength: 500
+            additionalProperties: false
+      additionalProperties: false
+    Money:
+      type: string
+      pattern: "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+      example: "24000.00"
+    SignedMoney:
+      type: string
+      pattern: "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+    Metric:
+      type: string
+      pattern: "^(0|[1-9][0-9]*)\\.[0-9]{4}$"
+    Currency:
+      type: string
+      pattern: "^[A-Z]{3}$"
+      example: COP
+    Role:
+      type: string
+      enum: ["OWNER","ADMIN","OPERATOR"]
+    Grade:
+      type: string
+      enum: ["C","B","A","AA","AAA","JUMBO","UNCLASSIFIED"]
+    LoginInput:
+      type: object
+      required: ["username","password"]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 80
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+      additionalProperties: false
+    Session:
+      type: object
+      required: ["accessToken","tokenType","expiresIn","userId","username"]
+      properties:
+        accessToken:
+          type: string
+          minLength: 1
+          maxLength: 8192
+        tokenType:
+          type: string
+          enum: ["Bearer"]
+        expiresIn:
+          type: integer
+          minimum: 1
+          maximum: 86400
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+          minLength: 1
+          maxLength: 80
+      additionalProperties: false
+    FarmInput:
+      type: object
+      required: ["name","timezone"]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 80
+        unitsPerCarton:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        currency:
+          $ref: "#/components/schemas/Currency"
+          default: COP
+      additionalProperties: false
+    FarmUpdate:
+      type: object
+      required: []
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 80
+        unitsPerCarton:
+          type: integer
+          minimum: 1
+          maximum: 1000
+      additionalProperties: false
+    Farm:
+      type: object
+      required: ["id","name","timezone","unitsPerCarton","currency","role","createdAt"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 80
+        unitsPerCarton:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        currency:
+          $ref: "#/components/schemas/Currency"
+        role:
+          $ref: "#/components/schemas/Role"
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    MemberInput:
+      type: object
+      required: ["role","active"]
+      properties:
+        role:
+          $ref: "#/components/schemas/Role"
+        active:
+          type: boolean
+      additionalProperties: false
+    Member:
+      type: object
+      required: ["userId","username","role","active"]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+          minLength: 1
+          maxLength: 80
+        role:
+          $ref: "#/components/schemas/Role"
+        active:
+          type: boolean
+      additionalProperties: false
+    LotInput:
+      type: object
+      required: ["code","entryDate","initialBirds"]
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 80
+        entryDate:
+          type: string
+          format: date
+        initialBirds:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      additionalProperties: false
+    Lot:
+      type: object
+      required: ["id","farmId","code","entryDate","initialBirds","currentBirds","status","closedAt","closeReason"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        farmId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 80
+        entryDate:
+          type: string
+          format: date
+        initialBirds:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        currentBirds:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        status:
+          type: string
+          enum: ["ACTIVE","CLOSED"]
+        closedAt:
+          anyOf: [{"type":"string","format":"date-time"},{"type":"null"}]
+        closeReason:
+          anyOf: [{"type":"string","minLength":1,"maxLength":255},{"type":"null"}]
+      additionalProperties: false
+    Reason:
+      type: object
+      required: ["reason"]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+      additionalProperties: false
+    AdjustmentInput:
+      type: object
+      required: ["eventDate","eventType","quantity","reason"]
+      properties:
+        eventDate:
+          type: string
+          format: date
+        eventType:
+          type: string
+          enum: ["ADDITION","MORTALITY"]
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+      additionalProperties: false
+    PopulationEvent:
+      type: object
+      required: ["id","lotId","eventDate","eventType","quantity","reason","createdBy","dailyRecordId","transferId","createdAt"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        lotId:
+          type: string
+          format: uuid
+        eventDate:
+          type: string
+          format: date
+        eventType:
+          type: string
+          enum: ["ADDITION","MORTALITY","TRANSFER_IN","TRANSFER_OUT"]
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        reason:
+          anyOf: [{"type":"string","minLength":1,"maxLength":255},{"type":"null"}]
+        createdBy:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        dailyRecordId:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        transferId:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    TransferInput:
+      type: object
+      required: ["sourceLotId","destinationLotId","eventDate","quantity","reason"]
+      properties:
+        sourceLotId:
+          type: string
+          format: uuid
+        destinationLotId:
+          type: string
+          format: uuid
+        eventDate:
+          type: string
+          format: date
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+      additionalProperties: false
+    Transfer:
+      type: object
+      required: ["transferId","source","destination"]
+      properties:
+        transferId:
+          type: string
+          format: uuid
+        source:
+          $ref: "#/components/schemas/PopulationEvent"
+        destination:
+          $ref: "#/components/schemas/PopulationEvent"
+      additionalProperties: false
+    GradeQuantity:
+      type: object
+      required: ["grade","quantity"]
+      properties:
+        grade:
+          $ref: "#/components/schemas/Grade"
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      additionalProperties: false
+    DailyRecordInput:
+      type: object
+      required: ["recordDate","feedKg","eggsTotal","crackedEggs","mortality","grades"]
+      properties:
+        recordDate:
+          type: string
+          format: date
+        feedKg:
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,7})\\.[0-9]{2}$"
+        eggsTotal:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        crackedEggs:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        mortality:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        grades:
+          type: array
+          items:
+            $ref: "#/components/schemas/GradeQuantity"
+          maxItems: 7
+        notes:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      additionalProperties: false
+    DailyRecord:
+      type: object
+      required: ["recordDate","feedKg","eggsTotal","crackedEggs","mortality","grades","notes","id","lotId","goodEggs","createdBy","createdAt"]
+      properties:
+        recordDate:
+          type: string
+          format: date
+        feedKg:
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,7})\\.[0-9]{2}$"
+        eggsTotal:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        crackedEggs:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        mortality:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        grades:
+          type: array
+          items:
+            $ref: "#/components/schemas/GradeQuantity"
+          maxItems: 7
+        notes:
+          anyOf: [{"type":"string","minLength":1,"maxLength":4000},{"type":"null"}]
+        id:
+          type: string
+          format: uuid
+        lotId:
+          type: string
+          format: uuid
+        goodEggs:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        createdBy:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    InventoryLine:
+      type: object
+      required: ["lotId","grade","produced","sold","available"]
+      properties:
+        lotId:
+          type: string
+          format: uuid
+        grade:
+          $ref: "#/components/schemas/Grade"
+        produced:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        sold:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        available:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+      additionalProperties: false
+    Inventory:
+      type: object
+      required: ["asOf","from","items"]
+      properties:
+        asOf:
+          type: string
+          format: date
+        from:
+          anyOf: [{"type":"string","format":"date"},{"type":"null"}]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryLine"
+      additionalProperties: false
+    Allocation:
+      type: object
+      required: ["lotId","quantity"]
+      properties:
+        lotId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      additionalProperties: false
+    SaleLineInput:
+      type: object
+      required: ["grade","units","unitPrice","allocations"]
+      properties:
+        grade:
+          $ref: "#/components/schemas/Grade"
+        units:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        cartons:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        unitPrice:
+          type: string
+          pattern: "^(?!0\\.00$)(?:0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+        allocations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Allocation"
+          minItems: 1
+          maxItems: 100
+      additionalProperties: false
+    SaleLine:
+      type: object
+      required: ["id","grade","units","cartons","unitsPerCarton","unitPrice","allocations"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        grade:
+          $ref: "#/components/schemas/Grade"
+        units:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        cartons:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        unitsPerCarton:
+          anyOf: [{"type":"integer","minimum":1,"maximum":1000},{"type":"null"}]
+        unitPrice:
+          type: string
+          pattern: "^(?!0\\.00$)(?:0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+        allocations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Allocation"
+      additionalProperties: false
+    SaleInput:
+      type: object
+      required: ["saleDate","customerName","items"]
+      properties:
+        saleDate:
+          type: string
+          format: date
+        customerName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        customerPhone:
+          type: string
+          minLength: 1
+          maxLength: 50
+        purchaseLocation:
+          type: string
+          minLength: 1
+          maxLength: 160
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SaleLineInput"
+          minItems: 1
+          maxItems: 100
+      additionalProperties: false
+    Sale:
+      type: object
+      required: ["id","farmId","saleDate","customerName","customerPhone","purchaseLocation","items","currency","total","status","voidedAt","allocationStatus"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        farmId:
+          type: string
+          format: uuid
+        saleDate:
+          type: string
+          format: date
+        customerName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        customerPhone:
+          anyOf: [{"type":"string","minLength":1,"maxLength":50},{"type":"null"}]
+        purchaseLocation:
+          anyOf: [{"type":"string","minLength":1,"maxLength":160},{"type":"null"}]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SaleLine"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        total:
+          $ref: "#/components/schemas/Money"
+        status:
+          type: string
+          enum: ["CONFIRMED","VOIDED"]
+        voidedAt:
+          anyOf: [{"type":"string","format":"date-time"},{"type":"null"}]
+        allocationStatus:
+          type: string
+          enum: ["COMPLETE","LEGACY_UNALLOCATED"]
+      additionalProperties: false
+    ExpenseInput:
+      type: object
+      required: ["expenseDate","category","amount","description"]
+      properties:
+        expenseDate:
+          type: string
+          format: date
+        category:
+          type: string
+          enum: ["FEED","MEDICATION","TRANSPORT","MAINTENANCE","OTHER"]
+        lotId:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        amount:
+          type: string
+          pattern: "^(?!0\\.00$)(?:0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+      additionalProperties: false
+    Expense:
+      type: object
+      required: ["id","farmId","expenseDate","category","lotId","amount","description","currency","status","voidedAt"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        farmId:
+          type: string
+          format: uuid
+        expenseDate:
+          type: string
+          format: date
+        category:
+          type: string
+          enum: ["FEED","MEDICATION","TRANSPORT","MAINTENANCE","OTHER"]
+        lotId:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        amount:
+          type: string
+          pattern: "^(?!0\\.00$)(?:0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+        currency:
+          $ref: "#/components/schemas/Currency"
+        status:
+          type: string
+          enum: ["CONFIRMED","VOIDED"]
+        voidedAt:
+          anyOf: [{"type":"string","format":"date-time"},{"type":"null"}]
+      additionalProperties: false
+    Metrics:
+      type: object
+      required: ["from","to","lotId","currency","eggsTotal","goodEggs","feedKg","deaths","birdDays","liveBirds","availableEggs","layingRatePct","mortalityRatePct","feedKgPerGoodEgg","feedCostPerGoodEgg","revenue","expenses","margin","warnings"]
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        lotId:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        currency:
+          $ref: "#/components/schemas/Currency"
+        eggsTotal:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        goodEggs:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        feedKg:
+          $ref: "#/components/schemas/Metric"
+        deaths:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        birdDays:
+          anyOf: [{"type":"integer","minimum":0},{"type":"null"}]
+        liveBirds:
+          anyOf: [{"type":"integer","minimum":0},{"type":"null"}]
+        availableEggs:
+          anyOf: [{"type":"integer","minimum":0},{"type":"null"}]
+        layingRatePct:
+          anyOf: [{"$ref":"#/components/schemas/Metric"},{"type":"null"}]
+        mortalityRatePct:
+          anyOf: [{"$ref":"#/components/schemas/Metric"},{"type":"null"}]
+        feedKgPerGoodEgg:
+          anyOf: [{"$ref":"#/components/schemas/Metric"},{"type":"null"}]
+        feedCostPerGoodEgg:
+          anyOf: [{"$ref":"#/components/schemas/Money"},{"type":"null"}]
+        revenue:
+          $ref: "#/components/schemas/Money"
+        expenses:
+          $ref: "#/components/schemas/Money"
+        margin:
+          $ref: "#/components/schemas/SignedMoney"
+        warnings:
+          type: array
+          items:
+            type: string
+            enum: ["MISSING_DAILY_RECORDS","LEGACY_UNALLOCATED","UNASSIGNED_FARM_EXPENSES","ZERO_DENOMINATOR"]
+      additionalProperties: false
+    Comparison:
+      type: object
+      required: ["generatedAt","baseline","comparison"]
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        baseline:
+          $ref: "#/components/schemas/Metrics"
+        comparison:
+          $ref: "#/components/schemas/Metrics"
+      additionalProperties: false
+    AuditEvent:
+      type: object
+      required: ["id","actorUserId","actorUsername","action","entityType","entityId","traceId","createdAt","detail"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        actorUserId:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        actorUsername:
+          type: string
+          minLength: 1
+          maxLength: 80
+        action:
+          type: string
+          minLength: 1
+          maxLength: 80
+        entityType:
+          type: string
+          minLength: 1
+          maxLength: 80
+        entityId:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+        traceId:
+          anyOf: [{"type":"string","minLength":1,"maxLength":64},{"type":"null"}]
+        createdAt:
+          type: string
+          format: date-time
+        detail:
+          type: ["object","null"]
+          additionalProperties: true
+      additionalProperties: false
+    ThreadInput:
+      type: object
+      required: ["title"]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+      additionalProperties: false
+    Thread:
+      type: object
+      required: ["id","farmId","title","createdAt"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        farmId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    Prompt:
+      type: object
+      required: ["content"]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      additionalProperties: false
+    Source:
+      type: object
+      required: ["metric","from","to","lotId"]
+      properties:
+        metric:
+          type: string
+          minLength: 1
+          maxLength: 80
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        lotId:
+          anyOf: [{"type":"string","format":"uuid"},{"type":"null"}]
+      additionalProperties: false
+    Message:
+      type: object
+      required: ["id","threadId","role","content","sources","traceId","createdAt"]
+      properties:
+        id:
+          type: string
+          format: uuid
+        threadId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: ["USER","ASSISTANT"]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 12000
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+        traceId:
+          anyOf: [{"type":"string","minLength":1,"maxLength":64},{"type":"null"}]
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    AssistantTurn:
+      type: object
+      required: ["question","answer"]
+      properties:
+        question:
+          $ref: "#/components/schemas/Message"
+        answer:
+          $ref: "#/components/schemas/Message"
+      additionalProperties: false
+    FarmPage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Farm"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    MemberPage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Member"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    LotPage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lot"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    PopulationEventPage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PopulationEvent"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    DailyRecordPage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyRecord"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    SalePage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Sale"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    ExpensePage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Expense"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    AuditEventPage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEvent"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    ThreadPage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Thread"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
+    MessagePage:
+      type: object
+      required: ["items","nextCursor"]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+        nextCursor:
+          anyOf: [{"type":"string","minLength":1,"maxLength":1000},{"type":"null"}]
+      additionalProperties: false
