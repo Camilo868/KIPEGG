@@ -1,6 +1,13 @@
-# KipEgg — observabilidad de agentes
+# KipEgg — calidad y observabilidad de agentes
 
-La observabilidad del asistente virtual debe permitir responder cuatro preguntas:
+KipEgg tiene dos necesidades diferentes:
+
+1. **Calidad de agentes de código:** Ward verifica los cambios que los agentes hacen en el repositorio.
+2. **Observabilidad runtime:** la aplicación registra las conversaciones, llamadas al modelo y herramientas del asistente virtual.
+
+No se deben mezclar ambas responsabilidades. Ward es un quality gate de desarrollo y CI; no es el backend de trazas de producción.
+
+La observabilidad runtime del asistente debe permitir responder cuatro preguntas:
 
 1. ¿Qué solicitó el productor?
 2. ¿Qué agente, modelo y herramientas participaron?
@@ -15,16 +22,33 @@ flowchart LR
     API --> AG[Orquestador del asistente]
     AG --> TOOLS[Herramientas de KipEgg]
     AG --> TRACE[Eventos OpenTelemetry]
-    TRACE --> WARD[Ward: gobierno, datos y permisos]
-    TRACE --> WEAVE[W&B Weave: trazas y evaluaciones]
+    CODE[Agente de código] --> WARD[Ward quality gates]
+    WARD --> CI[Commit, push y CI]
+    TRACE --> EVAL[Proveedor de trazas y evaluación]
     TRACE --> LOGS[Logs y métricas operativas]
 ```
 
-- **OpenTelemetry:** contrato neutral para correlacionar `traceId`, latencia, errores y llamadas.
-- **Ward:** candidato para gobierno de datos, identidad del agente y control de qué puede leer, calcular o escribir.
-- **W&B Weave:** candidato para visualizar sesiones, turnos, llamadas de modelo, llamadas de herramientas y evaluaciones de calidad.
+- **Ward:** quality gate para los agentes de código. Sus reglas viven en `ward.toml` y ejecutan validaciones de edición, commit, push y CI.
+- **OpenTelemetry:** contrato neutral para correlacionar `traceId`, latencia, errores y llamadas runtime.
+- **Proveedor runtime:** opción futura para visualizar sesiones, turnos, llamadas de modelo, llamadas de herramientas y evaluaciones.
 
-Ward y Weave se integrarán detrás de un puerto interno. La aplicación seguirá funcionando con `provider=none` durante desarrollo local y pruebas.
+La aplicación seguirá funcionando con `provider=none` durante desarrollo local y pruebas.
+
+## Ward en el ciclo SDD
+
+La especificación SDD define el comportamiento esperado; Ward comprueba que la implementación conserve los gates técnicos:
+
+```text
+SDD / criterios de aceptación
+        ↓
+Agente modifica el repositorio
+        ↓
+ward check                  # feedback rápido
+ward check --profile pre-push
+ward check --profile ci     # gate de integración
+```
+
+La configuración está en [`ward.toml`](../ward.toml). Ward soporta los proyectos Java/Maven y JavaScript/TypeScript/npm de KipEgg; Flutter queda declarado como comando custom.
 
 ## Eventos mínimos
 
@@ -59,7 +83,7 @@ kipegg:
   observability:
     agent:
       enabled: false
-      provider: none # none | otel | ward | weave
+      provider: none # none | otel | weave | otro
       endpoint: ""
       service-name: kipegg-agent
       capture-inputs: false

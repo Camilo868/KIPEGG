@@ -1,0 +1,30 @@
+version = 2
+
+# Ward es el quality gate de los agentes de código. Las herramientas de cada
+# stack siguen siendo las responsables de compilar y ejecutar sus pruebas.
+
+[checks.backend-tests]
+enabled = true
+profiles = ["pre-push", "ci"]
+command = ["mvn", "-f", "backend/pom.xml", "test"]
+
+[checks.admin-build]
+enabled = true
+profiles = ["pre-push", "ci"]
+command = ["npm", "--prefix", "admin", "run", "build"]
+
+[checks.mobile-analyze]
+enabled = true
+profiles = ["default", "pre-commit", "pre-push", "ci"]
+command = ["flutter", "analyze", "apps/mobile"]
+
+[checks.mobile-tests]
+enabled = true
+profiles = ["pre-push", "ci"]
+command = ["flutter", "test", "apps/mobile"]
+
+[checks.diff]
+enabled = true
+profiles = ["default", "pre-commit", "pre-push", "ci"]
+command = ["git", "diff", "--check"]
+

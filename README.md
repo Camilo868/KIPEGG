@@ -24,6 +24,9 @@ docker compose up -d postgres
 cd backend && mvn spring-boot:run
 cd admin && npm install && npm run dev
 cd apps/mobile && flutter pub get && flutter run
+
+# Quality gate de agentes (requiere Ward instalado)
+ward check
 ```
 
 - API: `http://localhost:8080`
@@ -37,5 +40,6 @@ cd apps/mobile && flutter pub get && flutter run
 - [Método ODD + SDD](docs/SDD-ODD.md)
 - [Especificación SDD](docs/specs/TEMPLATE.md)
 - [Observabilidad de agentes](docs/OBSERVABILITY.md)
+- [Quality gates de Ward](ward.toml)
 
 El trabajo funcional se desglosa en [issues de GitHub](https://github.com/Camilo868/KIPEGG/issues) y se desarrolla en la rama `develop`.
