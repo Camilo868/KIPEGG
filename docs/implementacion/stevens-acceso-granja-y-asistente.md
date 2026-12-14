@@ -14,3 +14,4 @@ Tu flujo inicial deja al dueño con una granja, un lote activo y roles que Flutt
 - **Camilo** necesita saber cómo se crea la primera granja con su dueño y cuándo se registran eventos de auditoría.
 - **Danilo y Santiago** necesitan los ID, estados y zona horaria del lote antes de integrar jornadas y movimientos. **Andrea** necesita los roles para las vistas del panel.
 - Para P0, muestra el recorrido dueño → granja → lote → operador autorizado. Para P2, muestra una pregunta con resultados verificables, otra sin datos y un intento de leer otra granja. Deja en el PR los resultados y la traza redactada de la evaluación.
+- En staging de AWS, confirma con **Camilo** el aislamiento por granja tanto desde Flutter como desde el panel por CloudFront. En P2 verifica que una petición del asistente se puede correlacionar con sus trazas sin capturar tokens ni información sensible. [Despliegue en AWS](despliegue-aws.md)

@@ -39,6 +39,7 @@ ward check
 - [Flujos operativos y casos de uso](docs/WORKFLOWS.md)
 - [Método ODD + SDD](docs/SDD-ODD.md)
 - [Guía de implementación del equipo y guías individuales](docs/implementacion/README.md)
+- [Despliegue y recuperación en AWS](docs/implementacion/despliegue-aws.md)
 - [Especificación SDD](docs/specs/TEMPLATE.md)
 - [Observabilidad de agentes](docs/OBSERVABILITY.md)
 - [Quality gates de Ward](ward.toml)

@@ -14,3 +14,4 @@ Tu trabajo conecta lo que sale del galpón con lo que se vende y lo que cuesta p
 - **Santiago y Stevens** acuerdan contigo los movimientos permitidos y las reglas de cierre del lote. **Camilo** revisa transacciones, restricciones y cambios de Flyway.
 - Entrega a **Andrea** datos que se puedan conciliar, con clasificación, período, unidades y montos comparables.
 - Tu entrega se verifica con el caso compartido de 403 huevos buenos, venta de 30 y saldo de 373. Incluye una baja que se aplica una sola vez, una venta rechazada por stock y el gasto auditado. Adjunta en el PR los resultados de la API y los eventos redactados.
+- En staging de AWS repite la conciliación y la prueba de ventas concurrentes sobre RDS. Coordina con **Camilo** los cambios de esquema que deben funcionar durante la transición de versión y las consultas que comprueban que la migración conservó los saldos. [Despliegue en AWS](despliegue-aws.md)

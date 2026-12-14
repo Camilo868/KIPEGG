@@ -1,0 +1,41 @@
+# Despliegue de KipEgg en AWS · US-20
+
+Camilo lleva la puesta en marcha con apoyo de los responsables de cada componente. Esta guía define la arquitectura propuesta, la promoción y las pruebas de operación. [US-20 en GitHub](https://github.com/Camilo868/KIPEGG/issues/22) · [Guía del equipo](README.md)
+
+## Dónde queda cada componente
+
+| Componente | AWS y recorrido |
+| --- | --- |
+| Panel React | El navegador descarga el panel por HTTPS desde CloudFront. Los archivos compilados quedan en un bucket S3 privado con Origin Access Control (OAC). [Configuración del origen S3](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html) |
+| API Spring Boot | GitHub Actions publica la imagen en Amazon ECR. Un servicio de Amazon ECS en Fargate ejecuta Java 21 en subredes privadas, detrás de un Application Load Balancer (ALB) público con HTTPS. El grupo de destinos usa tipo `ip`. [ALB con ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/alb.html) |
+| PostgreSQL | Amazon RDS privado, con cifrado y respaldo automático. Su grupo de seguridad acepta PostgreSQL desde las tareas de la API y de migración. Las conexiones a la base usan TLS con verificación del certificado. |
+| Flutter | Android e iOS llaman por HTTPS al dominio de API del ambiente. Las compilaciones se distribuyen por los canales de pruebas y tiendas de cada plataforma. |
+| Acceso y operación | AWS Certificate Manager (ACM) para TLS, Secrets Manager para credenciales y CloudWatch para logs y alarmas. Para un dominio personalizado en CloudFront, el certificado ACM va en `us-east-1`. El certificado del ALB se crea en su región. [Certificados en CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html) |
+
+React ya llama a rutas relativas como `/api/v1/health`. En AWS, CloudFront envía `/api/*` al dominio de la API por HTTPS y el resto al bucket privado. La ruta de API permite los métodos usados por el contrato, reenvía autorización, parámetros y los encabezados de idempotencia que se acuerden, y lleva la caché desactivada. Si React usa rutas de navegador, aplica la reescritura a `/index.html` solo a las rutas del panel en el origen estático. Los 401, 403 y 404 de la API conservan su respuesta original. [Reenvío de autorización](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/add-origin-custom-headers.html#add-origin-custom-headers-forward-authorization) · [Políticas de caché](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html)
+
+## Ambientes y decisiones antes de aprovisionar
+
+- **Local.** PostgreSQL con Docker Compose, ejecución local de Spring Boot y proxy de Vite. Los datos son de prueba.
+- **Staging.** API, panel, base, secretos y dominios propios. Los datos de prueba incluyen dos granjas y los tres roles.
+- **Producción.** Recursos y credenciales independientes de staging. Mantén los cambios de infraestructura versionados y revisados junto con los del producto.
+
+Camilo acuerda con el equipo la cuenta, región, dominios, disponibilidad y presupuesto antes de crear recursos. Revisen el dimensionamiento de RDS y ECS, el costo del ALB y de la salida desde subredes privadas, y la retención de CloudWatch. Seleccionen NAT o los endpoints de VPC necesarios para que las tareas lleguen a ECR, S3, Secrets Manager y CloudWatch. Activen avisos de gasto con AWS Budgets. Para producción acuerden cuánto dato se puede perder y cuánto tiempo puede durar la recuperación antes de fijar respaldos y objetivos de servicio. [Red de Fargate](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html) · [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)
+
+## De `develop` a producción
+
+1. **Validar el PR.** Ejecuta las pruebas de backend, Flutter y React, la migración sobre PostgreSQL de prueba y el perfil correspondiente de Ward. Conserva los resultados de CI y el enlace a la US.
+2. **Versionar los artefactos.** Tras integrar a `develop`, publica la imagen de la API en ECR y registra su digest junto al SHA de Git. Genera el panel con `npm ci` y `npm run build`, archiva el resultado con el mismo SHA y conserva la versión anterior. React usa la misma ruta relativa de API en ambos ambientes. Para Flutter, registra la versión probada y genera la configuración de API por ambiente.
+3. **Desplegar a staging.** GitHub Actions asume un rol de AWS mediante OIDC. Restringe la confianza al repositorio `Camilo868/KIPEGG` y al ambiente correspondiente. Restringe staging a `develop` y producción a la versión aprobada con roles distintos. Ejecuta Flyway como una tarea ECS puntual dentro de la VPC. La tarea usa un usuario de migración y espera confirmación de éxito. Luego actualiza el servicio ECS con el digest y publica primero los archivos estáticos de la versión y al final el nuevo `index.html`. [OIDC en IAM para GitHub](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html)
+4. **Probar el recorrido en staging.** Comprueba HTTPS, salud de ECS y conectividad con PostgreSQL. El endpoint actual `GET /api/v1/health` comprueba que la API responde. Añade una comprobación de disponibilidad de base para la validación de despliegue sin exponer detalles internos. Completa el recorrido de granja, jornada, venta y dashboard. Verifica los permisos por granja, una ruta directa del panel y una llamada autenticada a través de CloudFront.
+5. **Promover la versión aprobada.** Usa en producción el mismo digest de la API y el artefacto del panel que pasaron staging. Aplica la migración del ambiente y espera a que el servicio esté sano. Repite una prueba corta de login, consulta y dashboard con una cuenta y datos de verificación. Distribuye Flutter por el canal correspondiente cuando el backend compatible esté disponible.
+
+El servicio de la API usa un usuario de aplicación con permisos de operación. Al introducir la tarea de migración, desactiva Flyway en el arranque normal de las réplicas en AWS y mantén la validación del esquema. Configura por ambiente `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` y los secretos de autenticación que introduzca US-01. Cuando un secreto se inyecta como variable del contenedor, renueva las tareas tras rotarlo. [Secrets Manager en ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/secrets-envvar-secrets-manager.html)
+
+## Observar y recuperar
+
+- **API y datos.** En CloudWatch revisa destinos sanos del ALB, errores 5xx, latencia, reinicios de tareas y conexiones de RDS. Usa logs estructurados con `traceId` y ambiente. Los logs excluyen contraseñas, tokens y datos sensibles. En P2, vincula las trazas del asistente al mismo contexto de petición con OpenTelemetry. [Observabilidad de KipEgg](../OBSERVABILITY.md)
+- **API o panel con fallo.** Activa el circuit breaker de ECS para que un despliegue fallido pueda volver a la última revisión estable. Si falla el recorrido funcional, vuelve al digest y a la revisión anterior que hayan sido validados. Para React, recupera el `index.html` que apunta a los archivos de la versión anterior, conserva esos archivos y actualiza la caché del HTML. Después, valida salud, permisos y el recorrido corto. [Rollback de ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html)
+- **Migración o pérdida de datos.** Si la migración falla, detén la promoción y revisa el estado del esquema antes de reintentar. Haz cambios de esquema compatibles con la versión anterior durante la transición. Si se requiere una recuperación de PostgreSQL, restaura a una instancia nueva, verifica integridad y permisos, evalúa las escrituras posteriores al punto escogido y coordina el cambio de conexión. Ensaya ese recorrido en staging. [Restauración a un punto en el tiempo en RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html)
+
+La entrega de US-20 se comprueba con evidencia de un despliegue en staging, una promoción con artefactos identificables, una prueba funcional y un ensayo de recuperación. El PR registra el SHA, el digest, la migración aplicada y el enlace a los resultados.

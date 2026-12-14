@@ -14,3 +14,4 @@ Tu recorrido va de la base de React al dashboard conectado y después a los repo
 - **Camilo y Stevens** acuerdan contigo roles, errores y permisos de navegación. Los ejemplos de respuesta permiten avanzar desde US-14.
 - **Danilo y Santiago** entregan datos de población, producción, ventas y gastos. Confirmen conjuntamente fórmulas, zona horaria, unidades y períodos.
 - Tu entrega P0 se verifica con `npm ci` y `npm run build` desde `admin`, y abriendo el panel contra staging. Muestra el dashboard con los datos del recorrido común y revisa el acceso por rol. En P1 agrega una comparación reproducible entre dos períodos y deja en el PR los filtros, resultados esperados y evidencia visual.
+- En AWS valida con **Camilo** el panel servido por CloudFront, una ruta directa de React y la llamada autenticada a `/api/*`. Comprueba que el panel muestra la versión publicada y que las respuestas de API de una granja no se sirven a otra. [Despliegue en AWS](despliegue-aws.md)
