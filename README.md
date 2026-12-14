@@ -38,6 +38,7 @@ ward check
 - [Arquitectura, modelo de datos y API](docs/ARCHITECTURE.md)
 - [Flujos operativos y casos de uso](docs/WORKFLOWS.md)
 - [Método ODD + SDD](docs/SDD-ODD.md)
+- [Guía de implementación del equipo y guías individuales](docs/implementacion/README.md)
 - [Especificación SDD](docs/specs/TEMPLATE.md)
 - [Observabilidad de agentes](docs/OBSERVABILITY.md)
 - [Quality gates de Ward](ward.toml)
