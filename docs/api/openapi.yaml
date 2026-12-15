@@ -1198,6 +1198,13 @@ components:
                 minLength: 1
                 maxLength: 500
             additionalProperties: false
+      example:
+        code: VALIDATION_ERROR
+        message: "La solicitud contiene datos inválidos."
+        traceId: "4f8c2a1b9d7e4a2c8b1e3f5a6d7c8b9a"
+        fields:
+          - field: "eggsTotal"
+            message: "Debe ser mayor o igual que 0"
       additionalProperties: false
     Money:
       type: string
@@ -1232,6 +1239,9 @@ components:
           minLength: 1
           maxLength: 128
           writeOnly: true
+      example:
+        username: "owner_a"
+        password: "KipEggDev123!"
       additionalProperties: false
     Session:
       type: object
@@ -1255,6 +1265,12 @@ components:
           type: string
           minLength: 1
           maxLength: 80
+      example:
+        accessToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhYWExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEiLCJ1c2VybmFtZSI6Im93bmVyX2EifQ.signature"
+        tokenType: Bearer
+        expiresIn: 3600
+        userId: "aaaa1111-1111-4111-8111-111111111111"
+        username: "owner_a"
       additionalProperties: false
     FarmInput:
       type: object
@@ -1275,6 +1291,11 @@ components:
         currency:
           $ref: "#/components/schemas/Currency"
           default: COP
+      example:
+        name: "Granja La Esperanza"
+        timezone: "America/Bogota"
+        unitsPerCarton: 30
+        currency: COP
       additionalProperties: false
     FarmUpdate:
       type: object
@@ -1319,6 +1340,14 @@ components:
         createdAt:
           type: string
           format: date-time
+      example:
+        id: "11111111-1111-4111-8111-111111111111"
+        name: "Granja La Esperanza"
+        timezone: "America/Bogota"
+        unitsPerCarton: 30
+        currency: COP
+        role: OWNER
+        createdAt: "2026-12-14T15:00:00Z"
       additionalProperties: false
     MemberInput:
       type: object
@@ -1360,6 +1389,10 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
+      example:
+        code: "LOT-A1"
+        entryDate: "2026-12-14"
+        initialBirds: 500
       additionalProperties: false
     Lot:
       type: object
@@ -1393,6 +1426,16 @@ components:
           anyOf: [{"type":"string","format":"date-time"},{"type":"null"}]
         closeReason:
           anyOf: [{"type":"string","minLength":1,"maxLength":255},{"type":"null"}]
+      example:
+        id: "33333333-3333-4333-8333-333333333301"
+        farmId: "11111111-1111-4111-8111-111111111111"
+        code: "LOT-A1"
+        entryDate: "2026-12-14"
+        initialBirds: 500
+        currentBirds: 500
+        status: ACTIVE
+        closedAt: null
+        closeReason: null
       additionalProperties: false
     Reason:
       type: object
