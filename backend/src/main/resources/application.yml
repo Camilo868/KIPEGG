@@ -16,6 +16,11 @@ server:
 kipegg:
   cors:
     allowed-origin: ${ADMIN_CORS_ORIGIN:http://localhost:5173}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:replace-with-a-secret-of-at-least-32-characters}
+      expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+      issuer: kipegg-api
   observability:
     agent:
       enabled: ${KIPEGG_AGENT_OBSERVABILITY_ENABLED:false}
