@@ -39,14 +39,14 @@ Como aplicación móvil o panel administrativo, quiero una API REST versionada, 
 
 ## Reglas de negocio
 
-- [ ] Todos los endpoints de la API usan el prefijo `/api/v1`; los recursos operativos de una granja se ubican bajo `/api/v1/farms/{farmId}`.
-- [ ] `GET /api/v1/health` y `POST /api/v1/auth/login` son públicos; el resto de rutas bajo `/api/v1/**` exigen Bearer JWT válido.
-- [ ] Un token ausente, malformado o expirado responde `401 UNAUTHENTICATED`.
-- [ ] Una granja inexistente, ajena o con membresía inactiva responde `404 NOT_FOUND`; una membresía activa con rol insuficiente responde `403 FORBIDDEN`.
-- [ ] Todos los errores responden con `{ "code", "message", "traceId" }` (y `"fields"` opcional en validaciones); `code` cumple `^[A-Z0-9_]+$` y `traceId` tiene longitud `1..64`.
-- [ ] Errores de deserialización JSON, parámetros inválidos, rangos > 366 días o ausencia de `Idempotency-Key` responden `400`; incumplimiento de validaciones `@Valid` o reglas de dominio en cuerpo JSON válido responden `422 VALIDATION_ERROR` con `fields`.
-- [ ] `Idempotency-Key` (UUID) calcula SHA-256 hex del payload/operación normalizados y confirma el resultado exitoso en `api_idempotency` dentro de la misma transacción; reutilizar la misma clave con contenido distinto responde `409 IDEMPOTENCY_KEY_REUSED`.
-- [ ] Las consultas paginadas aceptan `limit` (`1..100`, defecto `25`) y `cursor` opaco, devolviendo `{ "items", "nextCursor" }`.
+- [x] Todos los endpoints de la API usan el prefijo `/api/v1`; los recursos operativos de una granja se ubican bajo `/api/v1/farms/{farmId}`.
+- [x] `GET /api/v1/health` y `POST /api/v1/auth/login` son públicos; el resto de rutas bajo `/api/v1/**` exigen Bearer JWT válido.
+- [x] Un token ausente, malformado o expirado responde `401 UNAUTHENTICATED`.
+- [x] Una granja inexistente, ajena o con membresía inactiva responde `404 NOT_FOUND`; una membresía activa con rol insuficiente responde `403 FORBIDDEN`.
+- [x] Todos los errores responden con `{ "code", "message", "traceId" }` (y `"fields"` opcional en validaciones); `code` cumple `^[A-Z0-9_]+$` y `traceId` tiene longitud `1..64`.
+- [x] Errores de deserialización JSON, parámetros inválidos, rangos > 366 días o ausencia de `Idempotency-Key` responden `400`; incumplimiento de validaciones `@Valid` o reglas de dominio en cuerpo JSON válido responden `422 VALIDATION_ERROR` con `fields`.
+- [x] `Idempotency-Key` (UUID) calcula SHA-256 hex del payload/operación normalizados y confirma el resultado exitoso en `api_idempotency` dentro de la misma transacción; reutilizar la misma clave con contenido distinto responde `409 IDEMPOTENCY_KEY_REUSED`.
+- [x] Las consultas paginadas aceptan `limit` (`1..100`, defecto `25`) y `cursor` opaco, devolviendo `{ "items", "nextCursor" }`.
 
 ## Flujo principal
 
@@ -96,20 +96,24 @@ Como aplicación móvil o panel administrativo, quiero una API REST versionada, 
 
 ## Criterios de aceptación
 
-- [ ] Los endpoints nuevos/base usan el prefijo `/api/v1`.
-- [ ] Se definen request, response, errores, permisos y códigos HTTP uniformes (`ApiErrorResponse`, `ApiException`, `GlobalExceptionHandler`).
-- [ ] Las entradas se validan en el backend (`400` y `422` con `fields`).
-- [ ] Los errores incluyen `code`, `message` y `traceId` (y `fields` cuando aplica).
-- [ ] Las rutas protegidas aplican autenticación JWT y autorización por granja/rol (`401`/`403`/`404`).
-- [ ] Las operaciones multi-tabla e idempotentes son transaccionales (`IdempotencyService` con `api_idempotency`).
-- [ ] Los contratos y ejemplos coinciden con `docs/api/openapi.yaml` versionado.
+- [x] Los endpoints nuevos/base usan el prefijo `/api/v1`.
+- [x] Se definen request, response, errores, permisos y códigos HTTP uniformes (`ApiErrorResponse`, `ApiException`, `GlobalExceptionHandler`).
+- [x] Las entradas se validan en el backend (`400` y `422` con `fields`).
+- [x] Los errores incluyen `code`, `message` y `traceId` (y `fields` cuando aplica).
+- [x] Las rutas protegidas aplican autenticación JWT y autorización por granja/rol (`401`/`403`/`404`).
+- [x] Las operaciones multi-tabla e idempotentes son transaccionales (`IdempotencyService` con `api_idempotency`).
+- [x] Los contratos y ejemplos coinciden con `docs/api/openapi.yaml` versionado.
 
 ## Pruebas y evidencia
 
-- **Unitarias:** `DateRangeValidator`, `CursorCodec`, `JwtTokenService`.
-- **WebMvc (`MockMvc`):** `TraceIdFilter`, `GlobalExceptionHandler` (`400`, `404`, `422`), `SecurityConfig` (`200` en `/health`, `401` sin token, token válido, CORS).
-- **Integración PostgreSQL:** `FarmAccessService` (`OWNER`/`ADMIN`/`OPERATOR`, `403`, `404` por granja ajena o inactiva), `BCryptPasswordEncoder` contra `dev_seed.sql`, `IdempotencyService` (persistencia en `api_idempotency`, replay exacto y `409 IDEMPOTENCY_KEY_REUSED`), más las 3 pruebas de `DatabaseMigrationContractTest`.
-- **Comando ejecutado y resultado:** *(pendiente de registrar al completar la implementación).*
+- **Unitarias y `MockMvc`:**
+  - `ContractPrimitivesTest` (2 pruebas): `DateRangeValidator` (rangos válidos de 1..366 días, `400 INVALID_DATE_RANGE`) y `CursorCodec` (límites `1..100`, defecto `25`, codificación/decodificación Base64 URL-safe y rechazo `400` de cursores inválidos).
+  - `GlobalExceptionHandlerTest` (4 pruebas): `TraceIdFilter`, `422 VALIDATION_ERROR` con `fields`, `400 BAD_REQUEST` en JSON malformado / UUID inválido / cabecera faltante, mapeo `ApiException` y ocultamiento de trazas internas en `500 INTERNAL_ERROR`.
+- **Integración PostgreSQL y seguridad:**
+  - `SecurityAndFarmAccessTest` (4 pruebas): `/api/v1/health` público + preflight CORS, rechazo `401 UNAUTHENTICATED` sin token o con token inválido, autenticación con JWT emitido por `JwtTokenService`, compatibilidad `BCryptPasswordEncoder` ↔ `pgcrypto`, aislamiento por granja (`404` fuera de membresía activa) y RBAC (`403` por rol insuficiente) en `FarmAccessService`.
+  - `IdempotencyServiceIntegrationTest` (1 prueba): almacenamiento transaccional en `api_idempotency`, replay exacto independiente del orden de claves JSON y rechazo `409 IDEMPOTENCY_KEY_REUSED` ante payload modificado.
+  - `DatabaseMigrationContractTest` (3 pruebas): migración `V1` → `V2`, actualización desde `V1`, `ddl-auto=validate`, `operational_contract.sql` e idempotencia de `dev_seed.sql`.
+- **Comando ejecutado y resultado:** `mvn -f backend/pom.xml test` → `Tests run: 14, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS` sobre PostgreSQL 16.16).
 
 ## Decisiones y preguntas abiertas
 
