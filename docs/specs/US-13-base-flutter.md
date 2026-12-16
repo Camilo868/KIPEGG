@@ -6,7 +6,7 @@
 
 Como operador quiero abrir la jornada de la granja correcta en el galpón y poder recuperarme si falla la consulta de lotes.
 
-En `600233a` la pestaña Jornada no responde y el botón de Inicio abre una hoja con el lote en texto libre. No hay selección de granja ni tratamiento de fallos. Meta de este incremento con sesión y granja activas: llegar al formulario con un toque desde Inicio en 320 × 568 y 390 × 844, poder completar el último campo con teclado y volver sin perder lo escrito. Tras un corte, un toque en Reintentar debe recuperar los lotes si vuelve la red.
+En `600233a` la pestaña Jornada no responde y el botón de Inicio abre una hoja con el lote en texto libre. No hay selección de granja ni tratamiento de fallos. Con sesión y granja activas, el operador debe llegar al formulario con un toque desde Inicio en 320 × 568 y 390 × 844, poder completar el último campo con teclado y volver sin perder lo escrito. Tras un corte, un toque en Reintentar debe recuperar los lotes si vuelve la red.
 
 La meta de OUT-01 sigue siendo menos de 120 segundos hasta la confirmación del servidor. En US-05 se cronometrará el recorrido completo con operadores, anotando versión, dispositivo, conectividad, tiempo y fallos. Los toques y el tiempo de una prueba automática no miden esa duración.
 
@@ -31,3 +31,17 @@ La meta de OUT-01 sigue siendo menos de 120 segundos hasta la confirmación del 
 | Formulario estrecho | Desplazar el contenido y alcanzar Guardar borrador incluso con el teclado abierto. |
 
 Validar con pruebas del cliente y widgets con respuestas simuladas. Antes de la entrega en dispositivos, repetir en Android e iOS contra el entorno de pruebas con las rutas de US-01 a US-03 disponibles.
+
+## Evidencia del 16 de diciembre de 2026
+
+Flutter 3.44.9 en Windows. Los datos y la red se simularon con los [ejemplos del contrato](../../apps/mobile/test/fixtures.dart).
+
+| Medida | Antes | Con US-13 |
+| --- | --- | --- |
+| Abrir el formulario al tocar Jornada | 0 de 2 tamaños. Ambas pruebas fallaron al buscar Lote. | 2 de 2 tamaños con un toque. También se alcanzó Guardar borrador con un teclado simulado de 240 píxeles. |
+| Recuperar los campos al regresar | La hoja anterior descartaba los valores. | 410, 42.50 y 1 se conservaron en ambos tamaños. Un cambio de granja no expuso las entradas del borrador anterior. |
+| Recuperar lotes tras perder la red | No había consulta. | El primer intento falló y un toque en Reintentar recuperó LOT-A1 y sus 500 aves. |
+
+- Desde `apps/mobile`, `flutter analyze --no-pub` terminó sin hallazgos y `flutter test --no-pub` pasó 16 pruebas. Véanse las pruebas de [navegación](../../apps/mobile/test/navigation_test.dart), [sesión](../../apps/mobile/test/session_test.dart) y [cliente](../../apps/mobile/test/api_test.dart).
+- En una copia temporal con `462fc3c` y `78a4908` de la [PR #26](https://github.com/Camilo868/KIPEGG/pull/26), pasaron las 18 pruebas y los tres controles de `ward check --gate mobile-analyze,mobile-tests,diff`.
+- Quedan pendientes Android e iOS físicos, la conexión a los servicios de sesión, granjas y lotes, y la medición de OUT-01 con operadores. La [guía móvil](../../apps/mobile/README.md) explica cómo reproducir la demo y configurar el ambiente.
