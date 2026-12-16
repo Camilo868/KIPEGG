@@ -19,8 +19,9 @@ void main() {
       await tester.enterText(find.byType(TextField).at(1), '42.50');
       tester.view.viewInsets = const FakeViewPadding(bottom: 240);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byType(TextField).last);
-      await tester.enterText(find.byType(TextField).last, '1');
+      final mortality = find.byKey(const ValueKey('mortality'));
+      await tester.ensureVisible(mortality);
+      await tester.enterText(mortality, '1');
       final save = find.text('Guardar borrador');
       await tester.ensureVisible(save);
       await tester.pumpAndSettle();
