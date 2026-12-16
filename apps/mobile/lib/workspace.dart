@@ -39,6 +39,7 @@ class _WorkspaceState extends State<Workspace> {
     if (busy) return;
     if (widget.draft.confirmation != null && index != 1) {
       widget.draft.confirmation = null;
+      setState(() => tab = 0);
       widget.onConfirmed();
       return;
     }
@@ -124,7 +125,8 @@ class _WorkspaceState extends State<Workspace> {
             ],
           ),
         },
-        bottomNavigationBar: keyboard || busy
+        bottomNavigationBar:
+            keyboard || busy || widget.draft.confirmation != null
             ? null
             : NavigationBar(
                 selectedIndex: tab,

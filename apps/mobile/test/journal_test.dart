@@ -206,6 +206,11 @@ void main() {
     expect(find.text(recordId), findsOneWidget);
     expect(find.textContaining('403'), findsOneWidget);
     expect(await const FlutterSecureStorage().readAll(), isEmpty);
+    await press(tester, 'Volver a Inicio');
+    expect(find.text('Resumen de tu granja'), findsOneWidget);
+    await press(tester, 'Jornada');
+    expect(find.text('410'), findsNothing);
+    expect(find.text('Enviar jornada'), findsOneWidget);
   });
 
   testWidgets(
