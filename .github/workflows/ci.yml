@@ -15,18 +15,6 @@ jobs:
     name: Ward CI
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: kipegg_test
-          POSTGRES_USER: kipegg
-          POSTGRES_PASSWORD: ci_local_only
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U kipegg -d kipegg_test"
-          --health-interval 5s --health-timeout 5s --health-retries 12
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,12 +23,46 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Iniciar PostgreSQL 16 local
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'kipegg') THEN
+                  CREATE USER kipegg WITH SUPERUSER PASSWORD 'ci_local_only';
+              END IF;
+          END
+          $$;
+          SELECT 'CREATE DATABASE kipegg_test OWNER kipegg'
+          WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'kipegg_test') \gexec
+          SQL
+          PGPASSWORD=ci_local_only psql -h 127.0.0.1 -U kipegg -d kipegg_test -v ON_ERROR_STOP=1 -c "SELECT version();"
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
+
+      - name: Configurar mirror Maven para CI
+        run: |
+          mkdir -p "$HOME/.m2"
+          cat <<'XML' > "$HOME/.m2/settings.xml"
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>GCS Maven Central Mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -80,6 +102,10 @@ jobs:
           DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/kipegg_test
           DATABASE_USERNAME: kipegg
           DATABASE_PASSWORD: ci_local_only
+          MAVEN_OPTS: >-
+            -Daether.connector.http.retryHandler.count=5
+            -Daether.connector.http.retryHandler.serviceUnavailable=429,503
+            -Daether.connector.http.retryHandler.interval=10000
         run: ward check --profile ci --format json --output ward-report.json
 
       # El checkout de Actions está limpio incluso si el PR introdujo espacios.
