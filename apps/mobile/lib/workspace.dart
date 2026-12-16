@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
-
-class Draft {
-  Draft({this.lotId});
-  String? lotId;
-  String eggs = '';
-  String feed = '';
-  String mortality = '';
-}
+import 'draft.dart';
+import 'journal.dart';
 
 class Workspace extends StatefulWidget {
   const Workspace({
     super.key,
     required this.farm,
     required this.lots,
-    required this.demo,
+    required this.api,
+    required this.onConfirmed,
+    required this.onExpired,
     required this.draft,
     required this.changeFarm,
     required this.logout,
@@ -23,7 +19,10 @@ class Workspace extends StatefulWidget {
 
   final Farm farm;
   final List<Lot> lots;
-  final bool demo;
+  bool get demo => api == null;
+  final FarmApi? api;
+  final VoidCallback onConfirmed;
+  final VoidCallback onExpired;
   final Draft draft;
   final VoidCallback changeFarm;
   final VoidCallback logout;
@@ -34,8 +33,15 @@ class Workspace extends StatefulWidget {
 
 class _WorkspaceState extends State<Workspace> {
   int tab = 0;
+  bool busy = false;
 
   void select(int index) {
+    if (busy) return;
+    if (widget.draft.confirmation != null && index != 1) {
+      widget.draft.confirmation = null;
+      widget.onConfirmed();
+      return;
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => tab = index);
   }
@@ -65,15 +71,23 @@ class _WorkspaceState extends State<Workspace> {
             lots: widget.lots,
             open: () => select(1),
           ),
-          1 => _Journal(
+          1 => Journal(
+            api: widget.api,
+            onBusy: (value) => setState(() => busy = value),
+            onExpired: widget.onExpired,
+            onDone: () => select(0),
             farm: widget.farm,
             lots: widget.lots,
             draft: widget.draft,
-            save: () {
+            onSaved: () {
               select(0);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Borrador guardado solo en esta sesión.'),
+                SnackBar(
+                  content: Text(
+                    widget.demo
+                        ? 'Borrador de demostración guardado en memoria.'
+                        : 'Borrador guardado en este dispositivo.',
+                  ),
                 ),
               );
             },
@@ -96,7 +110,7 @@ class _WorkspaceState extends State<Workspace> {
                   leading: const Icon(Icons.logout),
                   title: const Text('Cerrar sesión'),
                   subtitle: const Text(
-                    'Se eliminarán los borradores de esta sesión.',
+                    'Los borradores guardados se recuperan con la misma cuenta.',
                   ),
                   onTap: widget.logout,
                 ),
@@ -110,7 +124,7 @@ class _WorkspaceState extends State<Workspace> {
             ],
           ),
         },
-        bottomNavigationBar: keyboard
+        bottomNavigationBar: keyboard || busy
             ? null
             : NavigationBar(
                 selectedIndex: tab,
@@ -204,94 +218,6 @@ class _Home extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _Journal extends StatefulWidget {
-  const _Journal({
-    required this.farm,
-    required this.lots,
-    required this.draft,
-    required this.save,
-  });
-  final Farm farm;
-  final List<Lot> lots;
-  final Draft draft;
-  final VoidCallback save;
-
-  @override
-  State<_Journal> createState() => _JournalState();
-}
-
-class _JournalState extends State<_Journal> {
-  @override
-  Widget build(BuildContext context) {
-    final draft = widget.draft;
-    final lots = widget.lots;
-    final selected = lots.any((lot) => lot.id == draft.lotId)
-        ? draft.lotId
-        : null;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text(
-            widget.farm.name,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          DropdownButtonFormField<String>(
-            initialValue: selected,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: 'Lote',
-              helperText: selected == null && draft.lotId != null
-                  ? 'El lote anterior ya no está disponible.'
-                  : null,
-            ),
-            items: [
-              for (final lot in lots)
-                DropdownMenuItem(
-                  value: lot.id,
-                  child: Text(lot.code, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: (value) => setState(() => draft.lotId = value),
-          ),
-          TextFormField(
-            initialValue: draft.eggs,
-            onChanged: (v) => draft.eggs = v,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Huevos producidos'),
-          ),
-          TextFormField(
-            initialValue: draft.feed,
-            onChanged: (v) => draft.feed = v,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Alimento consumido (kg)',
-            ),
-          ),
-          TextFormField(
-            initialValue: draft.mortality,
-            onChanged: (v) => draft.mortality = v,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Mortalidad'),
-          ),
-          FilledButton(
-            onPressed: widget.save,
-            child: const Text('Guardar borrador'),
-          ),
-          Text(
-            'El borrador queda en este dispositivo hasta cerrar la sesión o la app.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
     );
   }
 }

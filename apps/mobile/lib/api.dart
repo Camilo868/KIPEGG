@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 typedef Json = Map<String, dynamic>;
 typedef Farm = ({String id, String name});
 typedef Lot = ({String id, String code, int currentBirds});
+typedef Confirmation = ({String id, int goodEggs});
 
 class ApiFailure implements Exception {
   const ApiFailure(
@@ -68,8 +69,14 @@ class FarmApi {
   final Duration timeout;
   final http.Client _client;
   String? _token;
+  String? _userId;
+  String get userId => _userId ?? (throw StateError('Sin sesión'));
 
-  void logout() => _token = null;
+  void logout() {
+    _token = null;
+    _userId = null;
+  }
+
   void close() {
     logout();
     _client.close();
@@ -79,16 +86,44 @@ class FarmApi {
     logout();
     final data = await _request(
       ['auth', 'login'],
-      credentials: {'username': username, 'password': password},
+      body: jsonEncode({'username': username, 'password': password}),
+      authenticated: false,
     );
-    if (data case {
-      'tokenType': 'Bearer',
-      'accessToken': String token,
-    } when token.isNotEmpty && !token.contains(RegExp(r'\s'))) {
+    if (data
+        case {
+          'tokenType': 'Bearer',
+          'accessToken': String token,
+          'userId': String id,
+        }
+        when id.isNotEmpty &&
+            token.isNotEmpty &&
+            !token.contains(RegExp(r'\s'))) {
       _token = token;
+      _userId = id;
     } else {
       throw _invalid;
     }
+  }
+
+  Future<Confirmation> createDailyRecord(
+    String farmId,
+    String lotId, {
+    required String key,
+    required String body,
+  }) async {
+    final data = await _request(
+      ['farms', farmId, 'lots', lotId, 'daily-records'],
+      body: body,
+      idempotencyKey: key,
+    );
+    if (data case {
+      'id': String id,
+      'lotId': String lot,
+      'goodEggs': int good,
+    } when id.isNotEmpty && lot == lotId && good >= 0) {
+      return (id: id, goodEggs: good);
+    }
+    throw _invalid;
   }
 
   Future<List<Farm>> farms() => _list(['farms'], (item) {
@@ -141,20 +176,26 @@ class FarmApi {
 
   Future<Json> _request(
     List<String> path, {
-    Json? credentials,
+    String? body,
+    bool authenticated = true,
+    String? idempotencyKey,
     String? cursor,
   }) async {
     final uri = base.replace(
       pathSegments: [...base.pathSegments.where((s) => s.isNotEmpty), ...path],
       queryParameters: cursor == null ? null : {'cursor': cursor},
     );
-    final request = http.Request(credentials == null ? 'GET' : 'POST', uri)
+    final request = http.Request(body == null ? 'GET' : 'POST', uri)
       ..followRedirects = false
       ..headers['Accept'] = 'application/json';
-    if (credentials != null) {
+    if (body != null) {
       request.headers['Content-Type'] = 'application/json';
-      request.bodyBytes = utf8.encode(jsonEncode(credentials));
-    } else {
+      request.bodyBytes = utf8.encode(body);
+    }
+    if (idempotencyKey != null) {
+      request.headers['Idempotency-Key'] = idempotencyKey;
+    }
+    if (authenticated) {
       if (_token == null) {
         throw const ApiFailure(
           'UNAUTHENTICATED',
@@ -193,7 +234,9 @@ class FarmApi {
       if (success) throw _invalid;
     }
     if (!success) throw ApiFailure.response(status, data is Json ? data : {});
-    if (data is! Json) throw _invalid;
+    if (data is! Json || (idempotencyKey != null && status != 201)) {
+      throw _invalid;
+    }
     return data;
   }
 }

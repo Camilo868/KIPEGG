@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'api.dart';
+import 'draft.dart';
 import 'workspace.dart';
 
 void main() => runApp(const KipEggApp());
@@ -42,6 +44,9 @@ class _KipEggAppState extends State<KipEggApp> {
     final demo = kDebugMode && widget.apiUrl.isEmpty && api == null;
     return MaterialApp(
       title: 'KipEgg',
+      locale: const Locale('es'),
+      supportedLocales: const [Locale('es')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF38614D)),
@@ -155,6 +160,13 @@ class _SessionState extends State<Session> {
       _useDemo(selected);
     } else {
       lots = await widget.api!.activeLots(selected.id);
+      if (!drafts.containsKey(selected.id)) {
+        drafts[selected.id] = await Draft.restore(
+          widget.api!,
+          selected.id,
+          lots,
+        );
+      }
     }
   }
 
@@ -185,10 +197,18 @@ class _SessionState extends State<Session> {
       );
     }
     final selected = farm;
-    if (error == null && selected != null && lots.isNotEmpty) {
+    if (error == null &&
+        selected != null &&
+        (lots.isNotEmpty || drafts[selected.id]?.pending != null)) {
       return Workspace(
         key: ValueKey(selected.id),
-        demo: widget.api == null,
+        api: widget.api,
+        onExpired: () => setState(() {
+          _logout();
+          error =
+              'Tu sesión venció. Vuelve a ingresar para recuperar tu jornada.';
+        }),
+        onConfirmed: () => _load(() => _fetchLots(selected)),
         farm: selected,
         lots: lots,
         draft: drafts.putIfAbsent(
