@@ -48,7 +48,7 @@ ward check --profile pre-push
 ward check --profile ci     # gate de integración
 ```
 
-La configuración está en [`ward.toml`](../ward.toml). Ward soporta los proyectos Java/Maven y JavaScript/TypeScript/npm de KipEgg; Flutter queda declarado como comando custom.
+La configuración está en [`ward.toml`](../ward.toml). La [guía de Ward y CI](implementacion/ward-ci.md) explica los requisitos, los perfiles y los informes de GitHub Actions.
 
 ## Eventos mínimos
 

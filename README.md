@@ -25,7 +25,7 @@ cd backend && mvn spring-boot:run
 cd admin && npm install && npm run dev
 cd apps/mobile && flutter pub get && flutter run
 
-# Quality gate de agentes (requiere Ward instalado)
+# Desde la raíz, con Flutter preparado y Ward y Python en PATH
 ward check
 ```
 
@@ -43,6 +43,7 @@ ward check
 - [Despliegue y recuperación en AWS](docs/implementacion/despliegue-aws.md)
 - [Especificación SDD](docs/specs/TEMPLATE.md)
 - [Observabilidad de agentes](docs/OBSERVABILITY.md)
-- [Quality gates de Ward](ward.toml)
+- [Cómo ejecutar Ward y leer el CI de GitHub Actions](docs/implementacion/ward-ci.md)
+- [Configuración de Ward](ward.toml)
 
 El trabajo funcional se desglosa en [issues de GitHub](https://github.com/Camilo868/KIPEGG/issues) y se desarrolla en la rama `develop`.
