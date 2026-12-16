@@ -1,6 +1,6 @@
 # KipEgg · Contratos de API
 
-[OpenAPI 3.1.1](api/openapi.yaml) es la referencia versionada para Flutter, React y Spring Boot. Contiene 33 operaciones con rutas, parámetros, campos y respuestas. `GET /api/v1/health` coincide con el controlador actual. El resto define el comportamiento que se implementará en las US. [Modelo PostgreSQL](DATA_MODEL.md)
+[OpenAPI 3.1.1](api/openapi.yaml) es la referencia versionada para Flutter, React y Spring Boot. Contiene 33 operaciones con rutas, parámetros, campos y respuestas. Ya existen controladores para salud, movimientos de población y registro de jornadas. El contrato también describe operaciones pendientes. [Modelo PostgreSQL](DATA_MODEL.md)
 
 | Área | Contrato | Historias |
 | --- | --- | --- |
@@ -12,6 +12,10 @@
 | Asistente | `/assistant/threads` y mensajes de solo consulta | US-12 |
 
 La tabla abrevia las rutas. Todas empiezan en `/api/v1`. A partir de la selección de granja los recursos operativos van bajo `/farms/{farmId}`.
+
+## Registrar una jornada
+
+Flutter y el panel usan `POST /api/v1/farms/{farmId}/lots/{lotId}/daily-records`. Enviar `feedKg` como texto con dos decimales y `grades` como lista, incluso si está vacía. Omitir `notes` si no hay notas. La respuesta 201 incluye `goodEggs` y las clasificaciones completas. Ante un fallo de red conservar el UUID de `Idempotency-Key` y el cuerpo original. [Ejemplo y errores de US-06](specs/SPEC-06-validar-produccion.md)
 
 ## Lo que Flutter y React comparten
 
