@@ -6,7 +6,12 @@ version = 2
 [checks.backend-tests]
 enabled = true
 profiles = ["pre-push", "ci"]
-command = ["mvn", "-f", "backend/pom.xml", "test"]
+command = ["mvn", "-B", "-ntp", "-f", "backend/pom.xml", "verify"]
+
+[checks.openapi]
+enabled = true
+profiles = ["pre-push", "ci"]
+command = ["python", "-m", "openapi_spec_validator", "--schema", "3.1", "docs/api/openapi.yaml"]
 
 [checks.admin-build]
 enabled = true
@@ -16,15 +21,15 @@ command = ["npm", "--prefix", "admin", "run", "build"]
 [checks.mobile-analyze]
 enabled = true
 profiles = ["default", "pre-commit", "pre-push", "ci"]
-command = ["flutter", "analyze", "apps/mobile"]
+command = ["python", "scripts/mobile.py", "analyze"]
 
 [checks.mobile-tests]
 enabled = true
 profiles = ["pre-push", "ci"]
-command = ["flutter", "test", "apps/mobile"]
+command = ["python", "scripts/mobile.py", "test"]
 
 [checks.diff]
 enabled = true
 profiles = ["default", "pre-commit", "pre-push", "ci"]
-command = ["git", "diff", "--check"]
+command = ["git", "diff", "--check", "HEAD"]
 

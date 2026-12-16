@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Ward CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: kipegg_test
+          POSTGRES_USER: kipegg
+          POSTGRES_PASSWORD: ci_local_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kipegg -d kipegg_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.44.9'
+          channel: stable
+          cache: true
+
+      - name: Instalar Ward 0.13.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/RicardoRB/ward-ai/releases/download/v0.13.0/ward-linux-x86_64.tar.gz -o ward.tar.gz
+          echo 'b46369dfc4bd1f6851817a5f85d55272a70515895c53b17075ee792dbb9f428e  ward.tar.gz' | sha256sum -c -
+          mkdir ward-bin
+          tar -xzf ward.tar.gz -C ward-bin
+          ./ward-bin/ward --version
+          echo "$PWD/ward-bin" >> "$GITHUB_PATH"
+
+      - name: Preparar dependencias
+        run: |
+          python -m pip install openapi-spec-validator==0.8.2
+          npm --prefix admin ci
+          cd apps/mobile
+          flutter pub get --enforce-lockfile
+
+      - name: Ejecutar Ward
+        env:
+          DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/kipegg_test
+          DATABASE_USERNAME: kipegg
+          DATABASE_PASSWORD: ci_local_only
+        run: ward check --profile ci --format json --output ward-report.json
+
+      # El checkout de Actions está limpio incluso si el PR introdujo espacios.
+      - name: Revisar el diff integrado
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" == 0000000000000000000000000000000000000000 ]]; then
+            BASE=$(git rev-parse --verify HEAD^ 2>/dev/null || git hash-object -t tree /dev/null)
+          fi
+          git diff --check "$BASE" HEAD
+
+      - name: Guardar resultados de Ward y Maven
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ward-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ward-report.json
+            backend/target/surefire-reports/TEST-*.xml
+          retention-days: 14

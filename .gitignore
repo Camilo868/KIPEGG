@@ -24,3 +24,6 @@ apps/mobile/coverage/
 .vscode/
 *.iml
 .DS_Store
+
+# Informes locales de Ward
+/ward-report.json

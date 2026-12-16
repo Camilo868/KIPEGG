@@ -2,6 +2,8 @@
 
 Tu recorrido empieza con una app que puede probarse con respuestas simuladas. Termina cuando el operador puede registrar una jornada, recuperar un borrador y sincronizarlo al volver la conexión. [Guía del equipo](README.md)
 
+Consulta [OUT-01](../outcomes/OUT-01-jornada-movil.md) para medir el recorrido y [SPEC-13](../specs/SPEC-13-jornada-movil.md) para los ejemplos de las cuatro historias. Desde la raíz puedes repetir el análisis y los widgets con `ward check --gate mobile-analyze,mobile-tests` una vez [preparado el entorno](ward-ci.md).
+
 ## En qué orden trabajar
 
 1. **[US-13 · Base Flutter](https://github.com/Camilo868/KIPEGG/issues/15).** Parte de la app existente en `apps/mobile`. Prepara navegación, cliente HTTP y estados de carga, error y conexión. Usa respuestas de prueba de Camilo y Stevens para probar el flujo antes de que estén listos todos los endpoints.
