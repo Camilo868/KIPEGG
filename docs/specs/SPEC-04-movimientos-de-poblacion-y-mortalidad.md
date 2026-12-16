@@ -40,15 +40,15 @@ Como `OPERATOR`, `ADMIN` u `OWNER`, quiero registrar mortalidad y movimientos de
 
 ## Reglas de negocio
 
-- [ ] **Tipos permitidos:** `eventType` se limita en `population_event` a `ADDITION`, `MORTALITY`, `TRANSFER_IN` y `TRANSFER_OUT`. En `POST /population-events` solo se aceptan `ADDITION` y `MORTALITY`; `TRANSFER_IN` y `TRANSFER_OUT` solo se crean mediante `POST /population-transfers`.
-- [ ] **Cantidad positiva:** `quantity` debe ser un entero mayor o igual a `1` (`1..2147483647`).
-- [ ] **Stock de aves disponible:** en `MORTALITY` y `TRANSFER_OUT`, `quantity <= lot.current_birds`. Nunca se permite que `current_birds` sea menor que `0`.
-- [ ] **Fecha y motivo obligatorios:** `eventDate` (`YYYY-MM-DD`) y `reason` (texto no vacío tras `trim`, longitud `1..255`) son obligatorios tanto en ajustes como en traslados.
-- [ ] **Rango de fecha operativa:** usando la zona horaria `farm.timezone`:
+- [x] **Tipos permitidos:** `eventType` se limita en `population_event` a `ADDITION`, `MORTALITY`, `TRANSFER_IN` y `TRANSFER_OUT`. En `POST /population-events` solo se aceptan `ADDITION` y `MORTALITY`; `TRANSFER_IN` y `TRANSFER_OUT` solo se crean mediante `POST /population-transfers`.
+- [x] **Cantidad positiva:** `quantity` debe ser un entero mayor o igual a `1` (`1..2147483647`).
+- [x] **Stock de aves disponible:** en `MORTALITY` y `TRANSFER_OUT`, `quantity <= lot.current_birds`. Nunca se permite que `current_birds` sea menor que `0`.
+- [x] **Fecha y motivo obligatorios:** `eventDate` (`YYYY-MM-DD`) y `reason` (texto no vacío tras `trim`, longitud `1..255`) son obligatorios tanto en ajustes como en traslados.
+- [x] **Rango de fecha operativa:** usando la zona horaria `farm.timezone`:
   - `eventDate >= lot.entry_date` (no puede ser anterior al ingreso del lote).
   - `eventDate <= LocalDate.now(ZoneId.of(farm.timezone))` (no se permiten fechas futuras).
   - En correcciones históricas de `OWNER` sobre un lote `CLOSED`, además `eventDate <= lot.closed_at.atZone(farmZone).toLocalDate()`.
-- [ ] **Permisos por rol y estado del lote:**
+- [x] **Permisos por rol y estado del lote:**
   - `listPopulationEvents`: `OWNER`, `ADMIN`, `OPERATOR`.
   - `recordPopulationEvent`:
     - `OPERATOR`: solo `MORTALITY` y únicamente sobre lote `ACTIVE`. Si intenta `ADDITION`, responde `403 FORBIDDEN`.
@@ -60,11 +60,11 @@ Como `OPERATOR`, `ADMIN` u `OWNER`, quiero registrar mortalidad y movimientos de
     - `sourceLotId` y `destinationLotId` deben pertenecer a la misma `farmId` (`404 NOT_FOUND` si alguno no existe o pertenece a otra granja).
     - `sourceLotId` y `destinationLotId` deben ser distintos (`422 VALIDATION_ERROR`).
     - Ambos lotes deben estar en estado `ACTIVE` (`409 LOT_CLOSED` si cualquiera está `CLOSED`).
-- [ ] **Atomicidad y concurrencia:**
+- [x] **Atomicidad y concurrencia:**
   - Toda escritura actualiza `lot.current_birds`, inserta en `population_event`, inserta en `audit_event` y guarda la respuesta en `api_idempotency` dentro de la misma transacción.
   - En `recordPopulationEvent` se bloquea el lote con `FOR UPDATE`.
   - En `transferPopulation` se bloquean ambos lotes con `FOR UPDATE` en orden ascendente de `UUID` para prevenir deadlocks, y se insertan las dos filas (`TRANSFER_OUT` y `TRANSFER_IN`) con el mismo `transfer_id`.
-- [ ] **Trazabilidad:** `population_event.created_by` almacena siempre el `userId` del `AuthenticatedUser` que ejecuta la operación.
+- [x] **Trazabilidad:** `population_event.created_by` almacena siempre el `userId` del `AuthenticatedUser` que ejecuta la operación.
 
 ## Flujo principal
 
@@ -177,13 +177,13 @@ Definido en [docs/api/openapi.yaml](../api/openapi.yaml):
 
 ## Criterios de aceptación
 
-- [ ] El tipo se limita a `ADDITION`, `MORTALITY`, `TRANSFER_IN` o `TRANSFER_OUT`.
-- [ ] La cantidad es un entero positivo (`>= 1`).
-- [ ] Una mortalidad o salida no supera la población disponible (`current_birds`).
-- [ ] El sistema actualiza `current_birds` de forma transaccional (y en traslados crea `TRANSFER_OUT` + `TRANSFER_IN` con el mismo `transfer_id`).
-- [ ] Se exige fecha y motivo para mortalidad, adición o traslado.
-- [ ] No se modifica un lote cerrado sin permiso de dueño (`OWNER`).
-- [ ] El movimiento queda asociado al usuario que lo registró (`created_by`) y auditado en `audit_event`.
+- [x] El tipo se limita a `ADDITION`, `MORTALITY`, `TRANSFER_IN` o `TRANSFER_OUT`.
+- [x] La cantidad es un entero positivo (`>= 1`).
+- [x] Una mortalidad o salida no supera la población disponible (`current_birds`).
+- [x] El sistema actualiza `current_birds` de forma transaccional (y en traslados crea `TRANSFER_OUT` + `TRANSFER_IN` con el mismo `transfer_id`).
+- [x] Se exige fecha y motivo para mortalidad, adición o traslado.
+- [x] No se modifica un lote cerrado sin permiso de dueño (`OWNER`).
+- [x] El movimiento queda asociado al usuario que lo registró (`created_by`) y auditado en `audit_event`.
 
 ## Pruebas y evidencia
 
@@ -198,7 +198,7 @@ Definido en [docs/api/openapi.yaml](../api/openapi.yaml):
   - Aislamiento entre granjas (`404 NOT_FOUND`) y registro en `audit_event`.
 - **Widget/UI:** no aplica en `US-04` (alcance backend/API).
 - **Evaluación de agente:** N/A (no interviene el asistente P2).
-- **Comando ejecutado y resultado:** pendiente de ejecución tras implementación (`mvn -f backend/pom.xml test`).
+- **Comando ejecutado y resultado:** `mvn -f backend/pom.xml test` → `Tests run: 24, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS` sobre PostgreSQL 16.15; incluye `PopulationControllerWebMvcTest` con 4 pruebas y `PopulationIntegrationTest` con 6 pruebas).
 
 ## Decisiones y preguntas abiertas
 
