@@ -124,8 +124,12 @@ class DailyRecordIntegrationTest {
     JsonNode result = mapper.readTree(first);
     assertThat(count("SELECT count(*) FROM population_event WHERE daily_record_id=? AND quantity=1",
         UUID.fromString(result.get("id").asText()))).isOne();
-    String retry = send(key, body).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+    String reordered = body.replace("\"eggsTotal\":410,\"crackedEggs\":7", "\"crackedEggs\":7,\"eggsTotal\":410");
+    String retry = send(key, reordered).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
     assertThat(mapper.readTree(retry)).isEqualTo(result);
+    mvc.perform(post(PATH, farm, UUID.randomUUID()).header("Authorization", bearer)
+        .header("Idempotency-Key", key).contentType(MediaType.APPLICATION_JSON).content(body))
+        .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("IDEMPOTENCY_KEY_REUSED"));
     send(key, body.replace("42.50", "42.51")).andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("IDEMPOTENCY_KEY_REUSED"));
     send(UUID.randomUUID(), body).andExpect(status().isConflict())
@@ -172,12 +176,32 @@ class DailyRecordIntegrationTest {
         .andExpect(status().isUnauthorized());
     mvc.perform(post(PATH, farm, lot).header("Authorization", bearer)
         .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isBadRequest());
+    mvc.perform(post(PATH, farm, lot).header("Authorization", bearer)
+        .header("Idempotency-Key", "1-1-1-1-1").contentType(MediaType.APPLICATION_JSON).content(body))
+        .andExpect(status().isBadRequest());
+    send(key, "{").andExpect(status().isBadRequest());
     mvc.perform(post(PATH, farm, UUID.randomUUID()).header("Authorization", bearer)
         .header("Idempotency-Key", key).contentType(MediaType.APPLICATION_JSON).content(body))
         .andExpect(status().isNotFound());
     db.update("UPDATE lot SET status='CLOSED', closed_at=now() WHERE id=?", lot);
     send(key, body).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("LOT_CLOSED"));
     verifyState(0, 0, 0);
+  }
+
+  @Test
+  void consumesLastBirdOnceAndRejectsAnotherDayWithoutPartialRecords() throws Exception {
+    String lastBirds = body.replace("\"mortality\":1", "\"mortality\":500");
+    send(key, lastBirds).andExpect(status().isCreated());
+    send(key, lastBirds).andExpect(status().isCreated());
+    send(UUID.randomUUID(), lastBirds).andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("DAILY_RECORD_EXISTS"));
+    send(UUID.randomUUID(), body.replace(today.toString(), today.minusDays(1).toString()))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.fields[0].field").value("mortality"));
+    assertThat(count("SELECT current_birds FROM lot WHERE id=?", lot)).isZero();
+    assertThat(count("SELECT count(*) FROM daily_record WHERE lot_id=?", lot)).isOne();
+    assertThat(count("SELECT count(*) FROM api_idempotency WHERE farm_id=?", farm)).isOne();
+    assertThat(count("SELECT count(*) FROM population_event WHERE lot_id=?", lot)).isOne();
   }
 
   @Test
