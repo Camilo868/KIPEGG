@@ -27,3 +27,16 @@ Esperar 201 con el `DailyRecord` completo, ID, autor, instante, notas nulas y 40
 ## Pruebas previstas
 
 Probar límites, fechas y totales como reglas aisladas. Probar el contrato con JWT y MockMvc contra PostgreSQL 16, incluida la revocación de acceso, la concurrencia y un fallo inducido tras aplicar la baja. Comprobar las filas y los saldos, además de la respuesta. El principal riesgo es descontar mortalidad dos veces si el cliente renueva la clave al reintentar. La restricción única por lote y fecha protege ese caso.
+
+## Ejecución del 16 de diciembre de 2026
+
+Se usaron Java 21, Maven 3.9.16, PostgreSQL 16.16 temporal y Ward 0.13.0. El primer intento del caso válido sobre el código de `develop` devolvió 404. Tras implementar el controlador, el mismo caso devolvió 201 y la respuesta se recuperó tras reordenar las propiedades JSON.
+
+| Comprobación | Resultado |
+| --- | --- |
+| `ward check --gate backend-tests,diff` en la rama de US-06 | Ambos controles aprobados. Maven ejecutó 45 pruebas, sin fallos ni omisiones. |
+| [DailyRecordInputTest](../../backend/src/test/java/com/kipegg/production/DailyRecordInputTest.java) | 11 pruebas de campos, límites de enteros, clasificación y fecha local. |
+| [DailyRecordIntegrationTest](../../backend/src/test/java/com/kipegg/production/DailyRecordIntegrationTest.java) | 10 pruebas con Spring, JWT, MockMvc y PostgreSQL. Incluyen el último saldo de aves, acceso revocado, claves concurrentes y reversión. |
+| `ward check --profile ci` en una copia temporal de integración | Seis controles aprobados con US-06 en `71587de`, la PR #26 en `78a4908` y US-13 en `2257549`. Maven empaquetó la API. También pasaron OpenAPI, el build del panel, el análisis y las pruebas de Flutter y el diff. |
+
+Se reutilizaron el bloqueo de lotes, el registro de mortalidad y la auditoría de US-04. El cliente debe conservar su clave de envío ante fallos de red. La comprobación con la pantalla de captura y la medición con operadores quedan para US-05.
