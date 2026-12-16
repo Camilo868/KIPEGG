@@ -1,27 +1,94 @@
 import { useEffect, useState } from 'react';
+import Dashboard from './dashboard/Dashboard.jsx';
+import { request } from './dashboard/api.js';
 
 const modules = ['Resumen', 'Lotes', 'Producción', 'Inventario', 'Ventas', 'Gastos', 'Usuarios'];
 
+function SignIn({ onSignedIn }) {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setError('');
+    setBusy(true);
+    try {
+      const data = await request('/auth/login', {
+        credentials: { username: form.get('username').trim(), password: form.get('password') },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (data.tokenType !== 'Bearer' || typeof data.accessToken !== 'string' || !data.accessToken) {
+        throw new Error('La API devolvió una sesión inválida.');
+      }
+      onSignedIn(data);
+    } catch (exception) {
+      setError(exception.status === 401 ? 'Revisa el usuario y la contraseña.'
+        : 'No se pudo iniciar sesión. Comprueba la conexión con la API.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <form className="panel sign-in" onSubmit={submit}>
+    <h2>Inicia sesión para ver tus granjas</h2>
+    <label>Usuario<input name="username" autoComplete="username" maxLength={80} required /></label>
+    <label>Contraseña<input name="password" type="password" autoComplete="current-password" maxLength={128} required /></label>
+    {error && <p className="filter-error" role="alert">{error}</p>}
+    <button className="primary" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar'}</button>
+  </form>;
+}
+
 export default function App() {
   const [selected, setSelected] = useState('Resumen');
-  const [apiStatus, setApiStatus] = useState('Comprobando API…');
+  const [apiStatus, setApiStatus] = useState('checking');
+  const [healthAttempt, setHealthAttempt] = useState(0);
+  const [session, setSession] = useState(null);
 
   useEffect(() => {
-    fetch('/api/v1/health').then((response) => response.ok ? response.json() : Promise.reject()).then(() => setApiStatus('API conectada')).catch(() => setApiStatus('API pendiente'));
-  }, []);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      controller.abort();
+      setApiStatus('offline');
+    }, 5000);
+    request('/health', { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setApiStatus(data.status === 'ok' ? 'online' : 'offline');
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setApiStatus('offline');
+      })
+      .finally(() => clearTimeout(timeout));
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [healthAttempt]);
+
+  const labels = { checking: 'Comprobando API…', offline: 'API sin conexión', online: 'API conectada' };
 
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark">K</span><span>KipEgg</span></div>
-      <p className="muted">Panel administrativo</p>
-      <nav aria-label="Módulos">{modules.map((module) => <button className={selected === module ? 'nav-item active' : 'nav-item'} key={module} onClick={() => setSelected(module)}>{module}</button>)}</nav>
-      <div className="sidebar-footer"><span className="status-dot" /> {apiStatus}</div>
+      <nav aria-label="Módulos">{modules.map((module) =>
+        <button className={selected === module ? 'nav-item active' : 'nav-item'} key={module}
+          aria-current={selected === module ? 'page' : undefined} onClick={() => setSelected(module)}>{module}</button>
+      )}</nav>
+      <div className="sidebar-footer">
+        <span role="status"><span className={`status-dot ${apiStatus}`} />{labels[apiStatus]}</span>
+        {apiStatus === 'offline' && <button className="status-retry" onClick={() => {
+          setApiStatus('checking');
+          setHealthAttempt((value) => value + 1);
+        }}>Volver a comprobar</button>}
+      </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">GRANJA DEMO</span><h1>{selected}</h1></div><button className="profile">Dueño ▾</button></header>
-      <section className="hero"><div><span className="eyebrow">CONTROL OPERATIVO</span><h2>Decisiones claras para cada jornada.</h2><p>La base del panel está lista para conectar lotes, producción, inventario y rentabilidad.</p></div><button className="primary">Registrar jornada</button></section>
-      <section className="metrics" aria-label="Indicadores principales">{['Producción hoy','Aves activas','Inventario','Margen del mes'].map((label) => <article key={label}><span className="muted">{label}</span><strong>—</strong><small>Se habilita al registrar datos</small></article>)}</section>
-      <section className="work-area"><div className="panel"><div className="panel-heading"><h3>Próximos pasos</h3><span className="badge">MVP</span></div><ol><li>Crear la granja y el primer lote.</li><li>Registrar aves iniciales.</li><li>Capturar la primera jornada desde Flutter.</li><li>Revisar indicadores e inventario.</li></ol></div><div className="panel assistant"><div className="panel-heading"><h3>Asistente KipEgg</h3><span className="badge muted-badge">P2</span></div><p>El asistente analizará producción, mortalidad, consumo y costos cuando exista historial suficiente.</p><button className="secondary">Ver contrato del asistente</button></div></section>
+      <header className="topbar">
+        <h1>{selected === 'Resumen' ? 'Resumen operativo' : selected}</h1>
+        {session && <button className="secondary" onClick={() => setSession(null)}>Cerrar sesión</button>}
+      </header>
+      {selected !== 'Resumen' ? <p className="panel state-panel">Esta sección estará disponible al integrar su módulo.</p>
+        : session ? <Dashboard token={session.accessToken} /> : <SignIn onSignedIn={setSession} />}
     </main>
   </div>;
 }
