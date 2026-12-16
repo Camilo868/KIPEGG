@@ -39,18 +39,18 @@ Como `ADMIN` u `OWNER`, quiero consultar el inventario de huevos por clasificaci
 
 ## Reglas de negocio
 
-- [ ] **Acceso:** solo `OWNER` y `ADMIN` pueden consultar `/inventory` (`OPERATOR` recibe `403 FORBIDDEN`; usuario sin membresía activa en la granja recibe `404 NOT_FOUND`).
-- [ ] **Fechas:** `asOf` es obligatorio (`YYYY-MM-DD`). Si se envía `from`, se valida `from <= asOf` y rango inclusivo máximo de `366` días mediante `DateRangeValidator.validateOptionalRange(from, asOf)` (`400 INVALID_DATE_RANGE`).
-- [ ] **Filtro por lote:** si se envía `lotId`, debe pertenecer a `farmId` (`404 NOT_FOUND` si no existe o pertenece a otra granja). Tanto lotes `ACTIVE` como `CLOSED` pueden tener inventario disponible.
-- [ ] **Conciliación previa:** si existen ventas `CONFIRMED` en `farmId` con `sale_date <= asOf` (y de la `grade` filtrada si `grade != null`) donde `SUM(sale_allocation.quantity) != sale_item.units`, la API rechaza la consulta con `409 INVENTORY_RECONCILIATION_REQUIRED`.
-- [ ] **Fórmula de inventario:**
+- [x] **Acceso:** solo `OWNER` y `ADMIN` pueden consultar `/inventory` (`OPERATOR` recibe `403 FORBIDDEN`; usuario sin membresía activa en la granja recibe `404 NOT_FOUND`).
+- [x] **Fechas:** `asOf` es obligatorio (`YYYY-MM-DD`). Si se envía `from`, se valida `from <= asOf` y rango inclusivo máximo de `366` días mediante `DateRangeValidator.validateOptionalRange(from, asOf)` (`400 INVALID_DATE_RANGE`).
+- [x] **Filtro por lote:** si se envía `lotId`, debe pertenecer a `farmId` (`404 NOT_FOUND` si no existe o pertenece a otra granja). Tanto lotes `ACTIVE` como `CLOSED` pueden tener inventario disponible.
+- [x] **Conciliación previa:** si existen ventas `CONFIRMED` en `farmId` con `sale_date <= asOf` (y de la `grade` filtrada si `grade != null`) donde `SUM(sale_allocation.quantity) != sale_item.units`, la API rechaza la consulta con `409 INVENTORY_RECONCILIATION_REQUIRED`.
+- [x] **Fórmula de inventario:**
   - Producción acumulada por `(lot_id, grade)`: suma de `egg_grade.quantity` de `daily_record` del lote con `record_date <= asOf`.
   - Ventas acumuladas por `(lot_id, grade)`: suma de `sale_allocation.quantity` de `sale` con `status = 'CONFIRMED'` y `sale_date <= asOf`.
   - `available = produced_cumulative(<= asOf) - sold_cumulative(<= asOf)`.
   - Si `from == null`: `produced = produced_cumulative(<= asOf)` y `sold = sold_cumulative(<= asOf)`.
   - Si `from != null`: `produced = produced_in_range(from..asOf)` y `sold = sold_in_range(from..asOf)`, mientras `available` sigue siendo el saldo acumulado hasta `asOf`.
-- [ ] **No negatividad:** si por inconsistencia de datos `available < 0`, no se devuelve un saldo negativo; se rechaza con `409 INVENTORY_RECONCILIATION_REQUIRED`.
-- [ ] **Ventas anuladas:** las ventas con `status = 'VOIDED'` no descuentan inventario ni disparan bloqueo de conciliación.
+- [x] **No negatividad:** si por inconsistencia de datos `available < 0`, no se devuelve un saldo negativo; se rechaza con `409 INVENTORY_RECONCILIATION_REQUIRED`.
+- [x] **Ventas anuladas:** las ventas con `status = 'VOIDED'` no descuentan inventario ni disparan bloqueo de conciliación.
 
 ## Flujo principal
 
@@ -104,13 +104,13 @@ Definido en [docs/api/openapi.yaml](../api/openapi.yaml):
 
 ## Criterios de aceptación
 
-- [ ] La producción confirmada incrementa el inventario.
-- [ ] Las ventas confirmadas descuentan inventario.
-- [ ] Se consulta por granja, lote, clasificación y rango de fechas (`asOf` y `from` opcional).
-- [ ] La respuesta muestra `produced`, `sold` y `available`.
-- [ ] No se permite que el disponible sea negativo.
-- [ ] El saldo acumulado y por período se reconstruye exactamente desde jornadas y ventas asignadas.
-- [ ] Ventas sin asignación completa hasta `asOf` devuelven `409 INVENTORY_RECONCILIATION_REQUIRED`.
+- [x] La producción confirmada incrementa el inventario.
+- [x] Las ventas confirmadas descuentan inventario.
+- [x] Se consulta por granja, lote, clasificación y rango de fechas (`asOf` y `from` opcional).
+- [x] La respuesta muestra `produced`, `sold` y `available`.
+- [x] No se permite que el disponible sea negativo.
+- [x] El saldo acumulado y por período se reconstruye exactamente desde jornadas y ventas asignadas.
+- [x] Ventas sin asignación completa hasta `asOf` devuelven `409 INVENTORY_RECONCILIATION_REQUIRED`.
 
 ## Pruebas y evidencia
 
@@ -122,7 +122,7 @@ Definido en [docs/api/openapi.yaml](../api/openapi.yaml):
   - Ventas `VOIDED` excluidas del descuento y de conciliación.
   - Venta histórica sin `sale_allocation` completo → `409 INVENTORY_RECONCILIATION_REQUIRED`.
   - Aislamiento entre granjas (`404 NOT_FOUND` para otra granja o `lotId` ajeno).
-- **Comando ejecutado y resultado:** pendiente de ejecución tras implementación (`mvn -f backend/pom.xml test`).
+- **Comando ejecutado y resultado:** `mvn -f backend/pom.xml test` → `Tests run: 51, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS` sobre PostgreSQL 16.15; incluye `InventoryControllerWebMvcTest` con 3 pruebas y `InventoryIntegrationTest` con 3 pruebas).
 
 ## Decisiones y preguntas abiertas
 
