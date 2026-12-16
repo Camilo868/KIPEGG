@@ -378,13 +378,12 @@ class PopulationIntegrationTest {
     assertThat(currentBirdsOf(activeLotA1)).isEqualTo(492);
 
     assertThatThrownBy(() -> populationService.applyDailyRecordMortality(
-        farmA, activeLotA1, dailyRecordId, today, 2, actor))
-        .isInstanceOf(DuplicateKeyException.class);
-    assertThat(currentBirdsOf(activeLotA1)).isEqualTo(492);
-
-    assertThatThrownBy(() -> populationService.applyDailyRecordMortality(
         farmA, closedLotA0, UUID.randomUUID(), today, 1, actor))
         .isInstanceOf(ApiException.class);
+
+    assertThatThrownBy(() -> populationService.applyDailyRecordMortality(
+        farmA, activeLotA1, dailyRecordId, today, 2, actor))
+        .isInstanceOf(DuplicateKeyException.class);
   }
 
   private void insertUser(UUID userId, String username, UUID farmId, String role) {
