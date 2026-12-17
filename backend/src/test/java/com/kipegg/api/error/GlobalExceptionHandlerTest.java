@@ -1,5 +1,6 @@
 package com.kipegg.api.error;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -16,6 +17,10 @@ import jakarta.validation.constraints.NotBlank;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -29,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Unit tests for {@link TraceIdFilter} and {@link GlobalExceptionHandler}. */
+@ExtendWith(OutputCaptureExtension.class)
 class GlobalExceptionHandlerTest {
 
   private MockMvc mockMvc;
@@ -105,6 +111,30 @@ class GlobalExceptionHandlerTest {
         .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
         .andExpect(jsonPath("$.message").value("Ocurrió un error interno al procesar la solicitud."))
         .andExpect(jsonPath("$.traceId").isNotEmpty());
+  }
+
+  @Test
+  void logsFailuresWithTraceIdWithoutExposingCredentialsOrRequestBody(CapturedOutput output)
+      throws Exception {
+    mockMvc.perform(post("/api/v1/test/validate")
+            .header(TraceContext.HEADER_NAME, "trace-reject-422")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer eyJhbGciOiJIUzI1NiJ9.secret.payload")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"name\":\"SuperSecretPassword123!\",\"quantity\":-1}"))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.traceId").value("trace-reject-422"));
+
+    mockMvc.perform(get("/api/v1/test/conflict")
+            .header(TraceContext.HEADER_NAME, "trace-reject-409"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.traceId").value("trace-reject-409"));
+
+    String logs = output.getOut();
+    assertThat(logs)
+        .contains("traceId=trace-reject-422", "status=422", "code=VALIDATION_ERROR")
+        .contains("traceId=trace-reject-409", "status=409", "code=LOT_CLOSED")
+        .doesNotContain("SuperSecretPassword123!")
+        .doesNotContain("eyJhbGciOiJIUzI1NiJ9.secret.payload");
   }
 
   private record SampleRequest(

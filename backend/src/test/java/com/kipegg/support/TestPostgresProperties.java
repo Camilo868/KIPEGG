@@ -20,6 +20,9 @@ public final class TestPostgresProperties {
         "DATABASE_USERNAME", envFile, "kipegg"));
     registry.add("spring.datasource.password", () -> resolveSetting(
         "DATABASE_PASSWORD", envFile, "kipegg_local_password"));
+    // Each test class with @DynamicPropertySource builds its own Hikari pool; keep idle connections bounded.
+    registry.add("spring.datasource.hikari.minimum-idle", () -> "1");
+    registry.add("spring.datasource.hikari.maximum-pool-size", () -> "4");
   }
 
   public static Path resolveRepoPath(String relativeToRepoRoot) {

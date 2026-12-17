@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kipegg.api.error.ApiErrorResponse;
 import com.kipegg.api.web.TraceContext;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,6 +12,8 @@ import java.util.Arrays;
 import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,6 +44,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 public class SecurityConfig {
 
+  private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
+
   @Bean
   public SecurityFilterChain securityFilterChain(
       HttpSecurity http,
@@ -48,6 +53,7 @@ public class SecurityConfig {
       CorsConfigurationSource corsConfigurationSource) throws Exception {
     AuthenticationEntryPoint entryPoint = (request, response, authException) ->
         writeError(
+            request,
             response,
             objectMapper,
             HttpStatus.UNAUTHORIZED,
@@ -56,6 +62,7 @@ public class SecurityConfig {
 
     AccessDeniedHandler accessDeniedHandler = (request, response, accessDeniedException) ->
         writeError(
+            request,
             response,
             objectMapper,
             HttpStatus.FORBIDDEN,
@@ -121,12 +128,20 @@ public class SecurityConfig {
   }
 
   private static void writeError(
+      HttpServletRequest request,
       HttpServletResponse response,
       ObjectMapper objectMapper,
       HttpStatus status,
       String code,
       String message) throws IOException {
     String traceId = TraceContext.currentTraceId();
+    log.warn(
+        "Security rejection traceId={} status={} code={} method={} path={}",
+        traceId,
+        status.value(),
+        code,
+        TraceContext.sanitizeForLog(request.getMethod()),
+        TraceContext.sanitizeForLog(request.getRequestURI()));
     response.setStatus(status.value());
     response.setCharacterEncoding(StandardCharsets.UTF_8.name());
     response.setContentType(MediaType.APPLICATION_JSON_VALUE);

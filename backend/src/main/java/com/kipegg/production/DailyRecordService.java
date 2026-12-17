@@ -4,7 +4,7 @@ import com.kipegg.api.common.IdempotencyService;
 import com.kipegg.api.common.IdempotencyService.IdempotentResponse;
 import com.kipegg.api.common.Role;
 import com.kipegg.api.error.ApiException;
-import com.kipegg.population.PopulationAuditRecorder;
+import com.kipegg.audit.AuditRecorder;
 import com.kipegg.population.PopulationRepository;
 import com.kipegg.population.PopulationService;
 import com.kipegg.security.AuthenticatedUser;
@@ -25,11 +25,11 @@ public class DailyRecordService {
   private final PopulationRepository lots;
   private final DailyRecordRepository records;
   private final PopulationService population;
-  private final PopulationAuditRecorder audit;
+  private final AuditRecorder audit;
 
   public DailyRecordService(FarmAccessService access, IdempotencyService idempotency,
       PopulationRepository lots, DailyRecordRepository records, PopulationService population,
-      PopulationAuditRecorder audit) {
+      AuditRecorder audit) {
     this.access = access;
     this.idempotency = idempotency;
     this.lots = lots;

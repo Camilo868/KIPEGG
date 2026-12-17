@@ -5,9 +5,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Decoupled port for writing operational audit entries into {@code audit_event}.
- * US-17 will consolidate the shared audit module; farm operations already use
- * the same transaction and traceId contract.
+ * Shared port for writing sanitized operational audit entries into {@code audit_event}
+ * within the caller's active database transaction and {@code traceId} context.
  */
 public interface AuditRecorder {
 
