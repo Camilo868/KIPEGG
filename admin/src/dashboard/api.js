@@ -51,3 +51,15 @@ export function dashboardPath(farmId, filters) {
   if (filters.lotId) params.set('lotId', filters.lotId);
   return `/farms/${encodeURIComponent(farmId)}/dashboard?${params}`;
 }
+
+export function comparisonPath(farmId, { baseline, comparison }) {
+  const params = new URLSearchParams({
+    from: baseline.from,
+    to: baseline.to,
+    compareFrom: comparison.from,
+    compareTo: comparison.to,
+  });
+  if (baseline.lotId) params.set('lotId', baseline.lotId);
+  if (comparison.lotId) params.set('compareLotId', comparison.lotId);
+  return `/farms/${encodeURIComponent(farmId)}/reports/comparison?${params}`;
+}

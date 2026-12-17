@@ -132,9 +132,72 @@ class DashboardIntegrationTest {
         .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_DATE_RANGE"));
   }
 
+  @Test
+  void comparesHistoricalPeriodsUsingTheDashboardRulesAndDefaultLot() throws Exception {
+    LocalDate nextDay = DAY.plusDays(1);
+    insertDay(lot, nextDay, 50, 0, 0);
+
+    mvc.perform(comparison(farm, nextDay, nextDay).param("lotId", lot.toString())
+            .header("Authorization", bearer(owner)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.generatedAt").isString())
+        .andExpect(jsonPath("$.baseline.lotId").value(lot.toString()))
+        .andExpect(jsonPath("$.baseline.from").value(DAY.toString()))
+        .andExpect(jsonPath("$.baseline.layingRatePct").value("82.0000"))
+        .andExpect(jsonPath("$.baseline.mortalityRatePct").value("0.2000"))
+        .andExpect(jsonPath("$.baseline.feedKgPerGoodEgg").value("0.1055"))
+        .andExpect(jsonPath("$.baseline.revenue").value("24000.00"))
+        .andExpect(jsonPath("$.baseline.expenses").value("20000.00"))
+        .andExpect(jsonPath("$.baseline.margin").value("4000.00"))
+        .andExpect(jsonPath("$.comparison.from").value(nextDay.toString()))
+        .andExpect(jsonPath("$.comparison.to").value(nextDay.toString()))
+        .andExpect(jsonPath("$.comparison.lotId").value(lot.toString()))
+        .andExpect(jsonPath("$.comparison.eggsTotal").value(50))
+        .andExpect(jsonPath("$.comparison.layingRatePct").value("10.0200"))
+        .andExpect(jsonPath("$.comparison.mortalityRatePct").value("0.0000"))
+        .andExpect(jsonPath("$.comparison.availableEggs").value(423))
+        .andExpect(jsonPath("$.comparison.margin").value("0.00"));
+  }
+
+  @Test
+  void comparesTwoLotsWithinTheFarmAndKeepsEachCoverageSeparate() throws Exception {
+    UUID secondLot = UUID.randomUUID();
+    jdbc.update("""
+        INSERT INTO lot(id, farm_id, code, entry_date, initial_birds, current_birds)
+        VALUES (?, ?, 'LOTE-B', ?, 100, 100)
+        """, secondLot, farm, DAY);
+
+    mvc.perform(comparison(farm, DAY, DAY).param("lotId", lot.toString())
+            .param("compareLotId", secondLot.toString()).header("Authorization", bearer(admin)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.baseline.layingRatePct").value("82.0000"))
+        .andExpect(jsonPath("$.comparison.lotId").value(secondLot.toString()))
+        .andExpect(jsonPath("$.comparison.eggsTotal").value(0))
+        .andExpect(jsonPath("$.comparison.layingRatePct").doesNotExist())
+        .andExpect(jsonPath("$.comparison.warnings[0]").value("MISSING_DAILY_RECORDS"));
+  }
+
+  @Test
+  void rejectsUnauthorizedReportsForeignComparisonLotsAndInvalidRanges() throws Exception {
+    mvc.perform(comparison(farm, DAY, DAY)).andExpect(status().isUnauthorized());
+    mvc.perform(comparison(farm, DAY, DAY).header("Authorization", bearer(operator)))
+        .andExpect(status().isForbidden());
+    mvc.perform(comparison(farm, DAY, DAY).param("compareLotId", otherLot.toString())
+            .header("Authorization", bearer(owner)))
+        .andExpect(status().isNotFound());
+    mvc.perform(comparison(farm, DAY.plusDays(1), DAY).header("Authorization", bearer(owner)))
+        .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_DATE_RANGE"));
+  }
+
   private MockHttpServletRequestBuilder dashboard(UUID farmId, LocalDate to) {
     return get("/api/v1/farms/{id}/dashboard", farmId)
         .param("from", DAY.toString()).param("to", to.toString());
+  }
+
+  private MockHttpServletRequestBuilder comparison(UUID farmId, LocalDate from, LocalDate to) {
+    return get("/api/v1/farms/{id}/reports/comparison", farmId)
+        .param("from", DAY.toString()).param("to", DAY.toString())
+        .param("compareFrom", from.toString()).param("compareTo", to.toString());
   }
 
   private String bearer(UUID userId) {
@@ -155,17 +218,23 @@ class DashboardIntegrationTest {
   }
 
   private void insertDay(UUID lotId, int eggs, int cracked) {
+    insertDay(lotId, DAY, eggs, cracked, 1);
+  }
+
+  private void insertDay(UUID lotId, LocalDate date, int eggs, int cracked, int mortality) {
     UUID id = UUID.randomUUID();
     jdbc.update("""
         INSERT INTO daily_record(id, lot_id, record_date, feed_kg, eggs_total, cracked_eggs, mortality)
-        VALUES (?, ?, ?, 42.50, ?, ?, 1)
-        """, id, lotId, DAY, eggs, cracked);
+        VALUES (?, ?, ?, 42.50, ?, ?, ?)
+        """, id, lotId, date, eggs, cracked, mortality);
     jdbc.update("INSERT INTO egg_grade(daily_record_id, grade, quantity) VALUES (?, 'A', ?)",
         id, eggs - cracked);
-    jdbc.update("""
-        INSERT INTO population_event(lot_id, event_date, event_type, quantity, daily_record_id)
-        VALUES (?, ?, 'MORTALITY', 1, ?)
-        """, lotId, DAY, id);
+    if (mortality > 0) {
+      jdbc.update("""
+          INSERT INTO population_event(lot_id, event_date, event_type, quantity, daily_record_id)
+          VALUES (?, ?, 'MORTALITY', ?, ?)
+          """, lotId, date, mortality, id);
+    }
   }
 
   private void insertSale(UUID farmId, UUID lotId, int units) {
