@@ -5,13 +5,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kipegg.api.web.TraceContext;
 import com.kipegg.security.AuthenticatedUser;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-/** JDBC implementation writing audit records inside the active transaction. */
+/** JDBC implementation writing sanitized audit records inside the active transaction. */
 @Component
 public class JdbcAuditRecorder implements AuditRecorder {
+
+  private static final int MAX_IDENTIFIER_LENGTH = 80;
+  private static final int MAX_TRACE_ID_LENGTH = 64;
 
   private final JdbcTemplate jdbcTemplate;
   private final ObjectMapper objectMapper;
@@ -29,18 +33,24 @@ public class JdbcAuditRecorder implements AuditRecorder {
       String entityType,
       UUID entityId,
       Map<String, Object> detail) {
-    String detailJson = serializeDetail(detail);
+    Objects.requireNonNull(actor, "actor is required for audit events");
+    String actorUsername = normalizeRequired(actor.username(), "actor.username", MAX_IDENTIFIER_LENGTH);
+    String normalizedAction = normalizeRequired(action, "action", MAX_IDENTIFIER_LENGTH);
+    String normalizedEntityType = normalizeRequired(entityType, "entityType", MAX_IDENTIFIER_LENGTH);
+    String traceId = normalizeOptional(TraceContext.currentTraceId(), MAX_TRACE_ID_LENGTH);
+    String detailJson = serializeDetail(AuditDetailSanitizer.sanitize(detail));
+
     jdbcTemplate.update(
         "INSERT INTO audit_event "
             + "(farm_id, actor_user_id, actor_username, action, entity_type, entity_id, trace_id, detail) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?::jsonb)",
         farmId,
         actor.userId(),
-        actor.username(),
-        action,
-        entityType,
+        actorUsername,
+        normalizedAction,
+        normalizedEntityType,
         entityId,
-        TraceContext.currentTraceId(),
+        traceId,
         detailJson);
   }
 
@@ -53,5 +63,21 @@ public class JdbcAuditRecorder implements AuditRecorder {
     } catch (JsonProcessingException ex) {
       throw new IllegalStateException("Failed to serialize audit_event detail", ex);
     }
+  }
+
+  private static String normalizeRequired(String value, String fieldName, int maxLength) {
+    if (value == null || value.isBlank()) {
+      throw new IllegalArgumentException(fieldName + " must not be blank");
+    }
+    String trimmed = value.trim();
+    return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
+  }
+
+  private static String normalizeOptional(String value, int maxLength) {
+    if (value == null || value.isBlank()) {
+      return null;
+    }
+    String trimmed = value.trim();
+    return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
   }
 }
