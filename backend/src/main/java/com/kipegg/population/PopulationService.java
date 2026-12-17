@@ -6,6 +6,7 @@ import com.kipegg.api.common.IdempotencyService;
 import com.kipegg.api.common.Role;
 import com.kipegg.api.error.ApiException;
 import com.kipegg.api.error.ApiFieldError;
+import com.kipegg.audit.AuditRecorder;
 import com.kipegg.population.PopulationRepository.EventCursor;
 import com.kipegg.population.PopulationRepository.LotSnapshot;
 import com.kipegg.security.AuthenticatedUser;
@@ -34,7 +35,7 @@ public class PopulationService {
   private final PopulationRepository repository;
   private final FarmAccessService farmAccessService;
   private final IdempotencyService idempotencyService;
-  private final PopulationAuditRecorder auditRecorder;
+  private final AuditRecorder auditRecorder;
   private final Clock clock;
 
   @Autowired
@@ -42,7 +43,7 @@ public class PopulationService {
       PopulationRepository repository,
       FarmAccessService farmAccessService,
       IdempotencyService idempotencyService,
-      PopulationAuditRecorder auditRecorder) {
+      AuditRecorder auditRecorder) {
     this(repository, farmAccessService, idempotencyService, auditRecorder, Clock.systemUTC());
   }
 
@@ -50,7 +51,7 @@ public class PopulationService {
       PopulationRepository repository,
       FarmAccessService farmAccessService,
       IdempotencyService idempotencyService,
-      PopulationAuditRecorder auditRecorder,
+      AuditRecorder auditRecorder,
       Clock clock) {
     this.repository = repository;
     this.farmAccessService = farmAccessService;

@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kipegg.api.error.ApiException;
-import com.kipegg.population.PopulationAuditRecorder;
+import com.kipegg.audit.AuditRecorder;
 import com.kipegg.security.JwtTokenService;
 import com.kipegg.support.TestPostgresProperties;
 import java.time.LocalDate;
@@ -47,7 +47,7 @@ class DailyRecordIntegrationTest {
   @Autowired ObjectMapper mapper;
   @Autowired JdbcTemplate db;
   @Autowired JwtTokenService tokens;
-  @MockitoSpyBean PopulationAuditRecorder audit;
+  @MockitoSpyBean AuditRecorder audit;
 
   private final UUID farm = UUID.randomUUID();
   private final UUID lot = UUID.randomUUID();
