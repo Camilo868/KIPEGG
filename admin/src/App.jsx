@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Dashboard from './dashboard/Dashboard.jsx';
 import FarmWorkspace from './dashboard/FarmWorkspace.jsx';
 import { request } from './dashboard/api.js';
+import Operations from './operations/Operations.jsx';
 import Reports from './reports/Reports.jsx';
 
 const modules = ['Resumen', 'Reportes', 'Lotes', 'Producción', 'Inventario', 'Ventas', 'Gastos', 'Usuarios'];
@@ -69,7 +70,7 @@ export default function App() {
   }, [healthAttempt]);
 
   const labels = { checking: 'Comprobando API…', offline: 'API sin conexión', online: 'API conectada' };
-  const View = farmViews[selected];
+  const View = farmViews[selected] ?? Operations;
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -91,8 +92,8 @@ export default function App() {
         <h1>{selected === 'Resumen' ? 'Resumen operativo' : selected}</h1>
         {session && <button className="secondary" onClick={() => setSession(null)}>Cerrar sesión</button>}
       </header>
-      {!View ? <p className="panel state-panel">Esta sección estará disponible al integrar su módulo.</p>
-        : session ? <FarmWorkspace token={session.accessToken} View={View} /> : <SignIn onSignedIn={setSession} />}
+      {session ? <FarmWorkspace token={session.accessToken} View={View} module={selected} />
+        : <SignIn onSignedIn={setSession} />}
     </main>
   </div>;
 }

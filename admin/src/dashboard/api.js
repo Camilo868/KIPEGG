@@ -6,15 +6,16 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(path, { token, credentials, signal } = {}) {
+export async function request(path, { token, credentials, body = credentials, method = body ? 'POST' : 'GET', idempotencyKey, signal } = {}) {
   const headers = { Accept: 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (credentials) headers['Content-Type'] = 'application/json';
+  if (body) headers['Content-Type'] = 'application/json';
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
 
   const response = await fetch(`/api/v1${path}`, {
     headers,
-    method: credentials ? 'POST' : 'GET',
-    body: credentials ? JSON.stringify(credentials) : undefined,
+    method,
+    body: body ? JSON.stringify(body) : undefined,
     signal,
     cache: 'no-store',
   });
@@ -35,7 +36,8 @@ export async function listAll(path, options) {
   do {
     const params = new URLSearchParams({ limit: '100' });
     if (cursor) params.set('cursor', cursor);
-    const page = await request(`${path}?${params}`, options);
+    const separator = path.includes('?') ? '&' : '?';
+    const page = await request(`${path}${separator}${params}`, options);
     if (!Array.isArray(page.items) || (page.nextCursor && seen.has(page.nextCursor))) {
       throw new ApiError(200, 'La API devolvió una lista incompleta.');
     }
