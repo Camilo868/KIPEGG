@@ -11,6 +11,7 @@ public final class TraceContext {
   public static final String TRACEPARENT_HEADER = "traceparent";
   public static final String MDC_KEY = "traceId";
   private static final Pattern SAFE_TRACE_ID = Pattern.compile("^[A-Za-z0-9._-]{1,64}$");
+  private static final int MAX_LOG_TOKEN_LENGTH = 200;
 
   private TraceContext() {}
 
@@ -35,6 +36,19 @@ public final class TraceContext {
       }
     }
     return generateTraceId();
+  }
+
+  /** Strips control characters and caps length to prevent log injection. */
+  public static String sanitizeForLog(String value) {
+    if (value == null || value.isBlank()) {
+      return "-";
+    }
+    StringBuilder sb = new StringBuilder(Math.min(value.length(), MAX_LOG_TOKEN_LENGTH));
+    for (int i = 0; i < value.length() && sb.length() < MAX_LOG_TOKEN_LENGTH; i++) {
+      char ch = value.charAt(i);
+      sb.append((ch >= 0x20 && ch != 0x7F) ? ch : '_');
+    }
+    return sb.toString();
   }
 
   private static String generateTraceId() {

@@ -1,6 +1,7 @@
 package com.kipegg.api.error;
 
 import com.kipegg.api.web.TraceContext;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Comparator;
@@ -29,12 +30,14 @@ public class GlobalExceptionHandler {
   private static final int MAX_MESSAGE_LENGTH = 500;
 
   @ExceptionHandler(ApiException.class)
-  public ResponseEntity<ApiErrorResponse> handleApiException(ApiException ex) {
-    return build(ex.getStatus(), ex.getCode(), ex.getMessage(), ex.getFields());
+  public ResponseEntity<ApiErrorResponse> handleApiException(
+      ApiException ex, HttpServletRequest request) {
+    return build(request, ex.getStatus(), ex.getCode(), ex.getMessage(), ex.getFields());
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<ApiErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+  public ResponseEntity<ApiErrorResponse> handleValidation(
+      MethodArgumentNotValidException ex, HttpServletRequest request) {
     Stream<ApiFieldError> fieldErrors = ex.getBindingResult().getFieldErrors().stream()
         .map(err -> new ApiFieldError(err.getField(), normalizeText(err.getDefaultMessage(), "Valor inválido")));
     Stream<ApiFieldError> globalErrors = ex.getBindingResult().getGlobalErrors().stream()
@@ -45,6 +48,7 @@ public class GlobalExceptionHandler {
         .toList();
 
     return build(
+        request,
         HttpStatus.UNPROCESSABLE_ENTITY,
         "VALIDATION_ERROR",
         "La solicitud contiene errores de validación.",
@@ -52,51 +56,75 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(ConstraintViolationException.class)
-  public ResponseEntity<ApiErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
+  public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
+      ConstraintViolationException ex, HttpServletRequest request) {
     List<ApiFieldError> fields = ex.getConstraintViolations().stream()
         .map(this::toFieldError)
         .sorted(Comparator.comparing(ApiFieldError::field).thenComparing(ApiFieldError::message))
         .toList();
-    return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Parámetros de solicitud inválidos.", fields);
+    return build(
+        request, HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Parámetros de solicitud inválidos.", fields);
   }
 
   @ExceptionHandler(HttpMessageNotReadableException.class)
-  public ResponseEntity<ApiErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
-    return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "El cuerpo JSON es inválido o tiene un formato incorrecto.", null);
+  public ResponseEntity<ApiErrorResponse> handleUnreadableBody(
+      HttpMessageNotReadableException ex, HttpServletRequest request) {
+    return build(
+        request,
+        HttpStatus.BAD_REQUEST,
+        "BAD_REQUEST",
+        "El cuerpo JSON es inválido o tiene un formato incorrecto.",
+        null);
   }
 
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-  public ResponseEntity<ApiErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+  public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
+      MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
     String message = "El parámetro '" + ex.getName() + "' tiene un formato inválido.";
-    return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", message, null);
+    return build(request, HttpStatus.BAD_REQUEST, "BAD_REQUEST", message, null);
   }
 
   @ExceptionHandler(MissingServletRequestParameterException.class)
-  public ResponseEntity<ApiErrorResponse> handleMissingParam(MissingServletRequestParameterException ex) {
+  public ResponseEntity<ApiErrorResponse> handleMissingParam(
+      MissingServletRequestParameterException ex, HttpServletRequest request) {
     String message = "Falta el parámetro requerido '" + ex.getParameterName() + "'.";
-    return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", message, null);
+    return build(request, HttpStatus.BAD_REQUEST, "BAD_REQUEST", message, null);
   }
 
   @ExceptionHandler(MissingRequestHeaderException.class)
-  public ResponseEntity<ApiErrorResponse> handleMissingHeader(MissingRequestHeaderException ex) {
+  public ResponseEntity<ApiErrorResponse> handleMissingHeader(
+      MissingRequestHeaderException ex, HttpServletRequest request) {
     String message = "Falta la cabecera requerida '" + ex.getHeaderName() + "'.";
-    return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", message, null);
+    return build(request, HttpStatus.BAD_REQUEST, "BAD_REQUEST", message, null);
   }
 
   @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
-  public ResponseEntity<ApiErrorResponse> handleNotFound(Exception ex) {
-    return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "El recurso solicitado no existe.", null);
+  public ResponseEntity<ApiErrorResponse> handleNotFound(
+      Exception ex, HttpServletRequest request) {
+    return build(request, HttpStatus.NOT_FOUND, "NOT_FOUND", "El recurso solicitado no existe.", null);
   }
 
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-  public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
-    return build(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "Método HTTP no permitido para esta ruta.", null);
+  public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(
+      HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+    return build(
+        request,
+        HttpStatus.METHOD_NOT_ALLOWED,
+        "METHOD_NOT_ALLOWED",
+        "Método HTTP no permitido para esta ruta.",
+        null);
   }
 
   @ExceptionHandler(Exception.class)
-  public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception ex) {
+  public ResponseEntity<ApiErrorResponse> handleUnexpected(
+      Exception ex, HttpServletRequest request) {
     String traceId = TraceContext.currentTraceId();
-    log.error("Unhandled API exception traceId={}", traceId, ex);
+    log.error(
+        "Unhandled API exception traceId={} method={} path={}",
+        traceId,
+        TraceContext.sanitizeForLog(request != null ? request.getMethod() : null),
+        TraceContext.sanitizeForLog(request != null ? request.getRequestURI() : null),
+        ex);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
         .body(new ApiErrorResponse(
             "INTERNAL_ERROR",
@@ -116,16 +144,25 @@ public class GlobalExceptionHandler {
   }
 
   private ResponseEntity<ApiErrorResponse> build(
+      HttpServletRequest request,
       HttpStatus status,
       String code,
       String message,
       List<ApiFieldError> fields) {
+    String traceId = TraceContext.currentTraceId();
+    log.warn(
+        "API rejection traceId={} status={} code={} method={} path={}",
+        traceId,
+        status.value(),
+        code,
+        TraceContext.sanitizeForLog(request != null ? request.getMethod() : null),
+        TraceContext.sanitizeForLog(request != null ? request.getRequestURI() : null));
     List<ApiFieldError> normalizedFields = (fields == null || fields.isEmpty()) ? null : fields;
     return ResponseEntity.status(status)
         .body(new ApiErrorResponse(
             code,
             normalizeText(message, status.getReasonPhrase()),
-            TraceContext.currentTraceId(),
+            traceId,
             normalizedFields));
   }
 
