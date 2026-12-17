@@ -2,7 +2,7 @@
 
 - **Issue:** [US-08 — Registrar ventas y clientes](https://github.com/Camilo868/KIPEGG/issues/10)
 - **Outcome vinculado:** [OUT-10 — Ventas trazables y conciliación de inventario](../outcomes/OUT-10-ventas-trazables-y-conciliacion-de-inventario.md)
-- **Estado:** Borrador para revisión (pendiente de implementación)
+- **Estado:** Implementado y verificado
 
 ---
 
@@ -110,4 +110,16 @@ Implementar el módulo de ventas en el backend Spring Boot (`com.kipegg.sales`) 
 
 ## 5. Evidencia de ejecución
 
-_Se completará al finalizar la implementación y ejecutar las pruebas contra PostgreSQL 16 y `git diff --check`._
+- **Comando de pruebas:**
+  ```bash
+  DATABASE_URL=jdbc:postgresql://localhost:5433/kipegg \
+  DATABASE_USERNAME=kipegg \
+  DATABASE_PASSWORD=kipegg_local_password \
+  mvn -f backend/pom.xml test
+  ```
+- **Ambiente:** PostgreSQL 16.14 en contenedor Docker con migraciones Flyway `V1` y `V2`.
+- **Resultados observados:**
+  - `com.kipegg.sales.SaleControllerWebMvcTest`: `Tests run: 4, Failures: 0, Errors: 0, Skipped: 0`
+  - `com.kipegg.sales.SaleIntegrationTest`: `Tests run: 4, Failures: 0, Errors: 0, Skipped: 0`
+  - Suite completa backend (`mvn -f backend/pom.xml test`): `Tests run: 79, Failures: 0, Errors: 0, Skipped: 0` (`BUILD SUCCESS`)
+- **Formato / whitespace:** `git diff --check` sin errores (código de salida `0`).
