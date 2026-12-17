@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ConnectionError, lastWeek, useQuery } from '../dashboard/query.jsx';
+import { ConnectionError } from '../dashboard/Dashboard.jsx';
 import { request } from '../dashboard/api.js';
+import { lastWeek } from '../dashboard/display.js';
+import { useQuery } from '../dashboard/useQuery.js';
 import { actionFor, modulePath, modules } from './modules.js';
 
 const labels = {

@@ -1,0 +1,65 @@
+openapi: 3.1.1
+info:
+  title: KipEgg Exportación de comparaciones
+  version: 1.0.0-draft.1
+  description: Contrato propuesto para una entrega posterior a US-11. Esta ruta aún no está disponible.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+paths:
+  /farms/{farmId}/reports/comparison/export:
+    get:
+      operationId: exportReportComparisonV1
+      summary: Descargar la comparación en CSV
+      description: >
+        Requiere rol OWNER o ADMIN en la granja solicitada. Usa los mismos filtros,
+        permisos, cálculos y advertencias que GET /reports/comparison. Si compareLotId
+        se omite, se usa el mismo alcance de lote que el período base. Los rangos
+        son inclusivos y cada uno admite hasta 366 días en el calendario de la granja.
+      parameters:
+        - $ref: './openapi.yaml#/components/parameters/FarmId'
+        - $ref: './openapi.yaml#/components/parameters/From'
+        - $ref: './openapi.yaml#/components/parameters/To'
+        - $ref: './openapi.yaml#/components/parameters/LotFilter'
+        - $ref: './openapi.yaml#/components/parameters/CompareFrom'
+        - $ref: './openapi.yaml#/components/parameters/CompareTo'
+        - $ref: './openapi.yaml#/components/parameters/CompareLot'
+      responses:
+        '200':
+          description: >
+            Archivo UTF-8 con una cabecera y dos filas en orden BASELINE, COMPARISON.
+            Delimitador coma y terminador CRLF. Un dato nulo se representa por un campo vacío.
+            Los decimales usan punto sin separador de miles. warnings reúne códigos separados
+            por barra vertical. Las columnas y su orden forman parte de la versión 1 del formato.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              example: attachment; filename="kipegg-comparison-v1.csv"
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            'text/csv; charset=utf-8':
+              schema:
+                type: string
+              example: |-
+                format_version,scope,generated_at,farm_id,lot_id,from,to,currency,eggs_total,good_eggs,feed_kg,deaths,bird_days,live_birds,available_eggs,laying_rate_pct,mortality_rate_pct,feed_kg_per_good_egg,feed_cost_per_good_egg,revenue,expenses,margin,warnings
+                1,BASELINE,2026-01-12T15:00:00Z,11111111-1111-4111-8111-111111111111,33333333-3333-4333-8333-333333333301,2026-01-10,2026-01-10,COP,410,403,42.5000,1,500,499,373,82.0000,0.2000,0.1055,49.63,24000.00,20000.00,4000.00,
+                1,COMPARISON,2026-01-12T15:00:00Z,11111111-1111-4111-8111-111111111111,33333333-3333-4333-8333-333333333301,2026-01-11,2026-01-11,COP,0,0,0.0000,0,,499,373,,,,,0.00,0.00,0.00,MISSING_DAILY_RECORDS|ZERO_DENOMINATOR
+        '400':
+          $ref: './openapi.yaml#/components/responses/400'
+        '401':
+          $ref: './openapi.yaml#/components/responses/401'
+        '403':
+          $ref: './openapi.yaml#/components/responses/403'
+        '404':
+          $ref: './openapi.yaml#/components/responses/404'
+        default:
+          $ref: './openapi.yaml#/components/responses/default'
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: './openapi.yaml#/components/securitySchemes/bearerAuth'

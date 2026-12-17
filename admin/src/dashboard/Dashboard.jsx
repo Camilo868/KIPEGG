@@ -1,28 +1,28 @@
 import { useState } from 'react';
 import { dashboardPath } from './api.js';
-import { ConnectionError, lastWeek, useQuery } from './query.jsx';
-import Operations from '../operations/Operations.jsx';
+import { lastWeek, noticeFor, showDate, showNumber, showPeriod } from './display.js';
+import { useQuery } from './useQuery.js';
 
-const notices = {
-  MISSING_DAILY_RECORDS: 'Faltan jornadas en el período. Los indicadores por ave solo aparecen con cobertura completa.',
-  INCONSISTENT_POPULATION: 'El historial de movimientos y el saldo de aves requieren conciliación.',
-  INCONSISTENT_PRODUCTION: 'Hay jornadas con datos de producción inconsistentes en el período.',
-  LEGACY_UNALLOCATED: 'El saldo de inventario requiere conciliación de ventas y lotes.',
-  UNASSIGNED_FARM_EXPENSES: 'El margen de este lote excluye los gastos generales de la granja.',
-  ZERO_DENOMINATOR: 'Algunos indicadores están pendientes hasta contar con aves o huevos registrados.',
-};
+function messageFor(error) {
+  if (error.status === 401) return 'La sesión venció. Vuelve a ingresar para consultar los datos.';
+  if (error.status === 403 || error.status === 404) {
+    return 'La granja o el lote ya no están disponibles para esta cuenta.';
+  }
+  return error.message;
+}
 
-const number = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 4 });
-const dateFormat = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeZone: 'UTC' });
-
-function showDate(date) {
-  return dateFormat.format(new Date(`${date}T00:00:00Z`));
+export function ConnectionError({ error, retry, children }) {
+  return <section className="panel state-panel" role="alert">
+    <p>{children ?? messageFor(error)}</p>
+    {error?.traceId && <small>Referencia {error.traceId}</small>}
+    {retry && <button className="secondary" onClick={retry}>Reintentar</button>}
+  </section>;
 }
 
 function Indicator({ label, value, unit, cutoff }) {
   return <article className="indicator">
     <h3>{label}</h3>
-    <strong>{value == null ? '—' : number.format(value)}</strong>
+    <strong>{showNumber(value)}</strong>
     <small>{value == null ? `Sin dato · ${unit}` : unit}{cutoff && ` · Al ${cutoff}`}</small>
   </article>;
 }
@@ -42,14 +42,14 @@ function Results({ farm, token, filters }) {
   if (state.error) return <ConnectionError error={state.error} retry={retry} />;
   const d = state.data;
   const cutoff = showDate(d.to);
-  const period = d.from === d.to ? cutoff : `${showDate(d.from)} – ${cutoff}`;
+  const period = showPeriod(d.from, d.to);
 
   return <div className="dashboard-results" aria-label={`Indicadores del período ${period}`}>
     <p className="period">Período {period}</p>
     {d.warnings?.length > 0 && <aside className="notices">
       <h2>Calidad de los datos</h2>
       <ul>{d.warnings.map((warning) =>
-        <li key={warning}>{notices[warning] ?? 'Revisa la cobertura de los datos del período.'}</li>
+        <li key={warning}>{noticeFor(warning)}</li>
       )}</ul>
     </aside>}
     <IndicatorGroup title="Producción y parvada" indicators={[
@@ -71,7 +71,7 @@ function Results({ farm, token, filters }) {
   </div>;
 }
 
-function FarmDashboard({ farm, token }) {
+export default function Dashboard({ farm, token }) {
   const [filters, setFilters] = useState(() => lastWeek(farm.timezone));
   const [draft, setDraft] = useState(filters);
   const [filterError, setFilterError] = useState('');
@@ -101,26 +101,5 @@ function FarmDashboard({ farm, token }) {
     </form>
     {lots.error && <ConnectionError error={lots.error} retry={retryLots}>No se pudo cargar la lista de lotes.</ConnectionError>}
     <Results key={JSON.stringify(filters)} {...{ farm, token, filters }} />
-  </>;
-}
-
-export default function Dashboard({ token, module = 'Resumen' }) {
-  const [farms, retryFarms] = useQuery('/farms', token, true);
-  const [farmId, setFarmId] = useState('');
-  if (farms.loading) return <p className="state-panel panel" role="status">Cargando granjas…</p>;
-  if (farms.error) return <ConnectionError error={farms.error} retry={retryFarms} />;
-  const authorized = farms.data.filter(({ role }) => role === 'OWNER' || role === 'ADMIN');
-  if (!authorized.length) return <p className="state-panel panel" role="status">
-    Tu cuenta necesita acceso de dueño o administrador a una granja para ver el resumen.
-  </p>;
-
-  const farm = authorized.find(({ id }) => id === farmId) ?? authorized[0];
-  return <>
-    <label className="farm-selector">Granja<select value={farm.id} onChange={(event) => setFarmId(event.target.value)}>
-      {authorized.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-    </select></label>
-    {module === 'Resumen'
-      ? <FarmDashboard key={farm.id} farm={farm} token={token} />
-      : <Operations key={`${farm.id}:${module}`} farm={farm} token={token} module={module} />}
   </>;
 }

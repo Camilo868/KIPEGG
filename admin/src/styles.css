@@ -97,6 +97,29 @@ dialog::backdrop { background: #24372c80; }
 .action-form textarea { border: 1px solid #aebdb0; border-radius: 7px; font: inherit; min-height: 84px; padding: 8px; }
 .action-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end; }
 
+.report-filters { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.report-filters .primary { grid-column: 1 / -1; justify-self: start; }
+.report-scope {
+  border: 1px solid #dce4d8;
+  border-radius: 9px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  min-width: 0;
+  padding: 12px;
+}
+.report-scope legend { color: #354d3b; font-weight: 700; padding: 0 5px; }
+.report-lot { grid-column: 1 / -1; }
+.comparison { margin: 18px 0; }
+.comparison h2, .notices h3 { font-size: 1.1rem; margin: 0 0 8px; }
+.comparison p { color: #48634d; font-size: .86rem; margin: 0 0 14px; }
+.comparison table { border-collapse: collapse; width: 100%; }
+.comparison th, .comparison td { border-bottom: 1px solid #dce4d8; padding: 10px 8px; text-align: left; vertical-align: top; }
+.comparison thead { background: #edf3e9; }
+.comparison table small { color: #48634d; display: block; font-weight: 400; }
+.comparison td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
 @media (max-width: 1000px) {
   .indicator-grid, .dashboard-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -106,6 +129,7 @@ dialog::backdrop { background: #24372c80; }
   .sidebar { gap: 14px; padding: 16px; }
   .sidebar nav { display: flex; overflow-x: auto; }
   .topbar { align-items: flex-start; }
+  .report-filters { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 360px) {
