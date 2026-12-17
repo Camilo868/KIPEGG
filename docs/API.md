@@ -28,7 +28,7 @@ Flutter y el panel usan `POST /api/v1/farms/{farmId}/lots/{lotId}/daily-records`
 | 400 | JSON, filtros o parámetros incorrectos | `BAD_REQUEST`, `INVALID_DATE_RANGE` |
 | 401 | Login fallido, token ausente o expirado | `UNAUTHENTICATED` |
 | 403 / 404 | Rol insuficiente o granja/recurso fuera del alcance | `FORBIDDEN`, `NOT_FOUND` |
-| 409 | Conflicto con un registro, inventario, lote o reintento | `DAILY_RECORD_EXISTS`, `LOT_CLOSED`, `INSUFFICIENT_STOCK`, `IDEMPOTENCY_KEY_REUSED`, `INVENTORY_RECONCILIATION_REQUIRED` |
+| 409 | Conflicto con un registro, inventario, lote, dueño activo o reintento | `DAILY_RECORD_EXISTS`, `LOT_CLOSED`, `LAST_ACTIVE_OWNER_REQUIRED`, `INSUFFICIENT_STOCK`, `IDEMPOTENCY_KEY_REUSED`, `INVENTORY_RECONCILIATION_REQUIRED` |
 | 422 | El cuerpo es válido como JSON, pero incumple una regla funcional | `VALIDATION_ERROR` con campos |
 | 429 / 503 | Límite temporal o dependencia no disponible | `RATE_LIMITED`, `SERVICE_UNAVAILABLE` |
 
