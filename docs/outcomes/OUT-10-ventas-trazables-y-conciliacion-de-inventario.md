@@ -2,7 +2,7 @@
 
 - **Historia vinculada:** [US-08 — Registrar ventas y clientes](https://github.com/Camilo868/KIPEGG/issues/10)
 - **Especificación técnica:** [SPEC-08 — Registrar ventas y clientes](../specs/SPEC-08-ventas-y-clientes.md)
-- **Estado:** Propuesto para implementación
+- **Estado:** Implementado
 
 ## Quién tiene el problema y qué quiere lograr
 
