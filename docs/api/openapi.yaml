@@ -200,7 +200,7 @@ paths:
       operationId: setMember
       tags: ["Sesión y granjas"]
       summary: "Actualizar membresía de una cuenta existente"
-      description: "Acceso OWNER. Responde 409 si deja la granja sin un OWNER activo."
+      description: "Acceso OWNER. Responde 409 con code LAST_ACTIVE_OWNER_REQUIRED si deja la granja sin un OWNER activo."
       requestBody:
         required: true
         content:
