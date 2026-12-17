@@ -1,6 +1,6 @@
 # KipEgg · Contratos de API
 
-[OpenAPI 3.1.1](api/openapi.yaml) es la referencia versionada para Flutter, React y Spring Boot. Contiene 33 operaciones con rutas, parámetros, campos y respuestas. Ya existen controladores para salud, movimientos de población y registro de jornadas. El contrato también describe operaciones pendientes. [Modelo PostgreSQL](DATA_MODEL.md)
+[OpenAPI 3.1.1](api/openapi.yaml) es la referencia versionada para Flutter, React y Spring Boot. Contiene 33 operaciones con rutas, parámetros, campos y respuestas. Ya existen controladores para salud, inicio de sesión, selectores de granjas y lotes, movimientos de población, registro de jornadas, inventario y dashboard. [Modelo PostgreSQL](DATA_MODEL.md)
 
 | Área | Contrato | Historias |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Calcula con el mismo filtro de granja, lote y período. Al filtrar por lote, los
 | Disponibilidad | Producción por lote y clasificación hasta `asOf`, menos ventas vigentes asignadas hasta esa fecha. Si se envía `from`, las columnas de producción y ventas se limitan al período. El saldo sigue siendo acumulado. |
 | Aves vivas | Población al final de `to`, calculada desde el ingreso y los movimientos vigentes. |
 
-Los indicadores por aves-día se devuelven como `null` si faltan jornadas esperadas o no se puede reconstruir la población de apertura con confianza. Los demás cocientes devuelven `null` si el denominador es cero. El dashboard devuelve `availableEggs: null` cuando el inventario requiere conciliación y `liveBirds: null` cuando no se puede reconstruir el saldo de aves. Al consultar se informa la cobertura mediante advertencias. Las métricas decimales van con cuatro posiciones y los importes con dos. US-11 compara dos períodos o lotes. La exportación se añadirá en una revisión del contrato.
+Los indicadores por aves-día se devuelven como `null` si faltan jornadas esperadas o no se puede reconstruir la población de apertura con confianza. El dashboard avisa con `INCONSISTENT_POPULATION` si los movimientos, las bajas de jornada o el saldo de aves requieren conciliación. `INCONSISTENT_PRODUCTION` identifica jornadas con datos contradictorios. Los cocientes afectados o con denominador cero van como `null`. El dashboard devuelve `availableEggs: null` cuando el inventario requiere conciliación y `liveBirds: null` cuando no se puede reconstruir el saldo de aves. Los lotes cerrados aportan población hasta el día de cierre, pero sus huevos pueden seguir disponibles para venta. Las métricas decimales van con cuatro posiciones y los importes con dos. Los cocientes se redondean a la precisión de salida con HALF_UP. US-11 compara dos períodos o lotes. La exportación se añadirá en una revisión del contrato.
 
 En P2 el asistente responde con consultas de solo lectura. Si no hay datos suficientes, lo indica sin inventar cifras. Cada fuente registra el período, la métrica y el lote si aplica. Los hilos pertenecen al usuario que los abrió dentro de la granja.
 

@@ -15,7 +15,7 @@ server:
   port: ${PORT:8080}
 kipegg:
   cors:
-    allowed-origin: ${ADMIN_CORS_ORIGIN:http://localhost:5173}
+    allowed-origin: ${ADMIN_CORS_ORIGIN:http://localhost:5173,http://127.0.0.1:5173}
   security:
     jwt:
       secret: ${JWT_SECRET:replace-with-a-secret-of-at-least-32-characters}

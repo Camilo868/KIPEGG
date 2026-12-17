@@ -98,7 +98,7 @@ public class SecurityConfig {
 
   @Bean
   public CorsConfigurationSource corsConfigurationSource(
-      @Value("${kipegg.cors.allowed-origin:http://localhost:5173}") String allowedOrigin) {
+      @Value("${kipegg.cors.allowed-origin:http://localhost:5173,http://127.0.0.1:5173}") String allowedOrigin) {
     List<String> origins = Arrays.stream(allowedOrigin.split(","))
         .map(String::trim)
         .filter(s -> !s.isBlank())
