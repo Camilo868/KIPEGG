@@ -560,15 +560,16 @@ class SaleIntegrationTest {
   private void insertDailyClassification(
       UUID lotId, LocalDate recordDate, int eggsTotal, int cracked, EggGrade grade, int quantity) {
     UUID dailyId = jdbcTemplate.queryForObject(
-        "INSERT INTO daily_record (lot_id, record_date, feed_kg, eggs_total, cracked_eggs, mortality) "
-            + "VALUES (?, ?, 40.00, ?, ?, 0) RETURNING id",
+        "INSERT INTO daily_record (lot_id, record_date, feed_kg, eggs_total, cracked_eggs, mortality, created_by) "
+            + "VALUES (?, ?, 40.00, ?, ?, 0, ?) RETURNING id",
         UUID.class,
         lotId,
         Date.valueOf(recordDate),
         eggsTotal,
-        cracked);
+        cracked,
+        operatorA);
     jdbcTemplate.update(
-        "INSERT INTO egg_classification (daily_record_id, grade, quantity) VALUES (?, ?, ?)",
+        "INSERT INTO egg_grade (daily_record_id, grade, quantity) VALUES (?, ?, ?)",
         dailyId,
         grade.name(),
         quantity);
