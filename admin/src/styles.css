@@ -85,6 +85,18 @@ input, select {
 .indicator strong { font-size: clamp(1.2rem, 3vw, 1.8rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .indicator small { align-self: end; color: #48634d; font-size: .79rem; }
 
+.operations-records { margin: 16px 0; }
+.operations-scroll { overflow-x: auto; }
+.operations-records table { border-collapse: collapse; width: 100%; }
+.operations-records th, .operations-records td { border-bottom: 1px solid #dce4d8; padding: 10px; text-align: left; }
+.operations-records th { background: #edf3e9; }
+dialog { border: 1px solid #aebdb0; border-radius: 12px; color: #24372c; max-width: min(440px, 92vw); padding: 22px; }
+dialog::backdrop { background: #24372c80; }
+.action-form { display: grid; gap: 14px; }
+.action-form h2, .action-form p { margin: 0; }
+.action-form textarea { border: 1px solid #aebdb0; border-radius: 7px; font: inherit; min-height: 84px; padding: 8px; }
+.action-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end; }
+
 @media (max-width: 1000px) {
   .indicator-grid, .dashboard-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

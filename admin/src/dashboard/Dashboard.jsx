@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { dashboardPath, listAll, request } from './api.js';
+import { useState } from 'react';
+import { dashboardPath } from './api.js';
+import { ConnectionError, lastWeek, useQuery } from './query.jsx';
+import Operations from '../operations/Operations.jsx';
 
 const notices = {
   MISSING_DAILY_RECORDS: 'Faltan jornadas en el período. Los indicadores por ave solo aparecen con cobertura completa.',
@@ -15,65 +17,6 @@ const dateFormat = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeZ
 
 function showDate(date) {
   return dateFormat.format(new Date(`${date}T00:00:00Z`));
-}
-
-function lastWeek(timezone) {
-  const parts = new Intl.DateTimeFormat('en', {
-    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(new Date());
-  const { year, month, day } = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  const to = `${year}-${month}-${day}`;
-  const start = new Date(`${to}T00:00:00Z`);
-  start.setUTCDate(start.getUTCDate() - 6);
-  return { from: start.toISOString().slice(0, 10), to, lotId: '' };
-}
-
-function messageFor(error) {
-  if (error.status === 401) return 'La sesión venció. Vuelve a ingresar para consultar los datos.';
-  if (error.status === 403 || error.status === 404) {
-    return 'La granja o el lote ya no están disponibles para esta cuenta.';
-  }
-  return error.message;
-}
-
-export function ConnectionError({ error, retry, children }) {
-  return <section className="panel state-panel" role="alert">
-    <p>{children ?? messageFor(error)}</p>
-    {error?.traceId && <small>Referencia {error.traceId}</small>}
-    {retry && <button className="secondary" onClick={retry}>Reintentar</button>}
-  </section>;
-}
-
-function useQuery(path, token, collection = false) {
-  const [retryCount, setRetryCount] = useState(0);
-  const [state, setState] = useState({ loading: true });
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => {
-      controller.abort();
-      setState({ error: new Error('La API tardó demasiado en responder.') });
-    }, 12000);
-    const fetcher = collection ? listAll : request;
-    fetcher(path, { token, signal: controller.signal })
-      .then((data) => {
-        if (!controller.signal.aborted) setState({ data });
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          setState({ error: error instanceof TypeError ? new Error('No se pudo conectar con la API.') : error });
-        }
-      })
-      .finally(() => clearTimeout(timeout));
-    return () => {
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [path, token, collection, retryCount]);
-
-  return [state, () => {
-    setState({ loading: true });
-    setRetryCount((value) => value + 1);
-  }];
 }
 
 function Indicator({ label, value, unit, cutoff }) {
@@ -161,7 +104,7 @@ function FarmDashboard({ farm, token }) {
   </>;
 }
 
-export default function Dashboard({ token }) {
+export default function Dashboard({ token, module = 'Resumen' }) {
   const [farms, retryFarms] = useQuery('/farms', token, true);
   const [farmId, setFarmId] = useState('');
   if (farms.loading) return <p className="state-panel panel" role="status">Cargando granjas…</p>;
@@ -176,6 +119,8 @@ export default function Dashboard({ token }) {
     <label className="farm-selector">Granja<select value={farm.id} onChange={(event) => setFarmId(event.target.value)}>
       {authorized.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
     </select></label>
-    <FarmDashboard key={farm.id} farm={farm} token={token} />
+    {module === 'Resumen'
+      ? <FarmDashboard key={farm.id} farm={farm} token={token} />
+      : <Operations key={`${farm.id}:${module}`} farm={farm} token={token} module={module} />}
   </>;
 }

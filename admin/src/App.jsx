@@ -87,8 +87,7 @@ export default function App() {
         <h1>{selected === 'Resumen' ? 'Resumen operativo' : selected}</h1>
         {session && <button className="secondary" onClick={() => setSession(null)}>Cerrar sesión</button>}
       </header>
-      {selected !== 'Resumen' ? <p className="panel state-panel">Esta sección estará disponible al integrar su módulo.</p>
-        : session ? <Dashboard token={session.accessToken} /> : <SignIn onSignedIn={setSession} />}
+      {session ? <Dashboard token={session.accessToken} module={selected} /> : <SignIn onSignedIn={setSession} />}
     </main>
   </div>;
 }
