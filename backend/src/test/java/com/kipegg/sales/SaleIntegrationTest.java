@@ -533,9 +533,8 @@ class SaleIntegrationTest {
 
   private void insertUser(UUID userId, String username, UUID farmId, String role) {
     jdbcTemplate.update(
-        "INSERT INTO app_user (id, username, password_hash, full_name) VALUES (?, ?, 'hash', ?)",
+        "INSERT INTO app_user (id, username, password_hash) VALUES (?, ?, 'hash')",
         userId,
-        username,
         username);
     jdbcTemplate.update(
         "INSERT INTO farm_user (farm_id, user_id, role, active) VALUES (?, ?, ?, true)",
