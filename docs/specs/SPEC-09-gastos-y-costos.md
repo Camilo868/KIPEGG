@@ -2,7 +2,7 @@
 
 - **Issue:** [US-09 — Registrar gastos y costos](https://github.com/Camilo868/KIPEGG/issues/11)
 - **Outcome vinculado:** [OUT-11 — Gastos trazables y costos por lote](../outcomes/OUT-11-gastos-trazables-y-costos-por-lote.md)
-- **Estado:** Implementado; verificación pendiente
+- **Estado:** Implementado; verificación local parcial
 
 ---
 
@@ -92,4 +92,14 @@ Implementar el módulo de gastos y costos en el backend Spring Boot (`com.kipegg
 
 ## 5. Evidencia de ejecución
 
-_Se completará al finalizar la implementación y ejecutar las pruebas contra PostgreSQL 16 y `git diff --check`._
+Ejecuciones locales del 18 de diciembre de 2026:
+
+- `mvn -B -ntp -f backend/pom.xml verify`: pasó con PostgreSQL 16.15; 96 pruebas, sin fallos ni errores, y JAR generado.
+- `mvn -B -ntp -f backend/pom.xml -Dtest=ExpenseControllerWebMvcTest,ExpenseIntegrationTest test`: pasó; 7 pruebas específicas de US-09.
+- `openapi-spec-validator --schema 3.1 docs/api/openapi.yaml`: pasó con `openapi-spec-validator` 0.8.2.
+- `npm --prefix admin run build`: pasó.
+- `python3 scripts/mobile.py test`: pasó; 29 pruebas.
+- `python3 scripts/mobile.py analyze`: el gate devolvió 1 con Flutter 3.50.3 por 8 avisos informativos deprecados en archivos móviles existentes. Con `flutter analyze --no-pub --no-fatal-infos` terminó con código 0. El CI fija Flutter 3.44.9, que no está instalado en este entorno.
+- `ward check --gate pre-push` no pudo ejecutarse porque Ward no está instalado localmente.
+
+La validación de OpenAPI, React, backend y pruebas móviles pasó. La comprobación móvil exacta del perfil Ward queda pendiente de ejecutarse con Flutter 3.44.9 y Ward 0.13.0.
