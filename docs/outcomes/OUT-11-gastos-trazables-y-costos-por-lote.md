@@ -2,7 +2,7 @@
 
 - **Historia vinculada:** [US-09 — Registrar gastos y costos](https://github.com/Camilo868/KIPEGG/issues/11)
 - **Especificación técnica:** [SPEC-09 — Gastos y costos](../specs/SPEC-09-gastos-y-costos.md)
-- **Estado:** Implementado; verificación pendiente
+- **Estado:** Implementado; verificación local parcial (ver SPEC-09)
 
 ## Quién tiene el problema y qué quiere lograr
 
