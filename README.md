@@ -29,6 +29,16 @@ cd apps/mobile && flutter pub get && flutter run
 ward check
 ```
 
+### Usuarios de desarrollo
+
+El seed con granjas, usuarios y roles de prueba no se carga automáticamente con Flyway. Después de que el backend haya aplicado las migraciones, cárgalo manualmente desde la raíz:
+
+```bash
+docker exec -i kipegg-postgres psql -U kipegg -d kipegg < backend/src/main/resources/db/seed/dev_seed.sql
+```
+
+Es idempotente, así que puedes re-ejecutarlo sin duplicar datos. Contraseña común para los usuarios de prueba: `KipEggDev123!` (`owner_a`, `admin_a`, `operator_a`, `owner_b`).
+
 - API: `http://localhost:8080`
 - Panel administrativo: `http://localhost:5173`
 

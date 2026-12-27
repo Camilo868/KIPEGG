@@ -1,0 +1,177 @@
+[
+  {
+    "step": "login-tab-1",
+    "tag": "input",
+    "name": "username",
+    "text": "",
+    "cls": "",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "login-tab-2",
+    "tag": "input",
+    "name": "password",
+    "text": "",
+    "cls": "",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "login-tab-3",
+    "tag": "button",
+    "name": null,
+    "text": "Ingresar",
+    "cls": "primary sign-in-submit",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-1",
+    "tag": "a",
+    "name": null,
+    "text": "Saltar al contenido principal",
+    "cls": "skip-link",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-2",
+    "tag": "button",
+    "name": null,
+    "text": "Resumen",
+    "cls": "nav-item active",
+    "outline": "2px solid rgb(240, 176, 32)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-3",
+    "tag": "button",
+    "name": null,
+    "text": "Reportes",
+    "cls": "nav-item",
+    "outline": "2px solid rgb(240, 176, 32)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-4",
+    "tag": "button",
+    "name": null,
+    "text": "Lotes",
+    "cls": "nav-item",
+    "outline": "2px solid rgb(240, 176, 32)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-5",
+    "tag": "button",
+    "name": null,
+    "text": "Producción",
+    "cls": "nav-item",
+    "outline": "2px solid rgb(240, 176, 32)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-6",
+    "tag": "button",
+    "name": null,
+    "text": "Inventario",
+    "cls": "nav-item",
+    "outline": "2px solid rgb(240, 176, 32)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-7",
+    "tag": "button",
+    "name": null,
+    "text": "Ventas",
+    "cls": "nav-item",
+    "outline": "2px solid rgb(240, 176, 32)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-8",
+    "tag": "button",
+    "name": null,
+    "text": "Gastos",
+    "cls": "nav-item",
+    "outline": "2px solid rgb(240, 176, 32)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-9",
+    "tag": "button",
+    "name": null,
+    "text": "Usuarios",
+    "cls": "nav-item",
+    "outline": "2px solid rgb(240, 176, 32)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-10",
+    "tag": "button",
+    "name": null,
+    "text": "Cerrar sesión",
+    "cls": "secondary",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-11",
+    "tag": "select",
+    "name": null,
+    "text": "Granja La Esperanza",
+    "cls": "",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-12",
+    "tag": "input",
+    "name": "from",
+    "text": "21/12/2026",
+    "cls": "",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-next",
+    "tag": "input",
+    "name": "to",
+    "text": "27/12/2026",
+    "cls": "",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true
+  },
+  {
+    "step": "dashboard-tab-1-skiplink",
+    "tag": "a",
+    "text": "Saltar al contenido principal",
+    "cls": "skip-link",
+    "outline": "2px solid rgb(56, 97, 77)",
+    "boxShadow": "none",
+    "focusVisible": true,
+    "rect": {
+      "left": 0,
+      "top": 0,
+      "width": 245,
+      "height": 40
+    }
+  }
+]
