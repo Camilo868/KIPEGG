@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'draft.dart';
+import 'theme.dart';
 
 class Journal extends StatefulWidget {
   const Journal({
@@ -175,6 +176,9 @@ class _JournalState extends State<Journal> {
         key: ValueKey(name),
         initialValue: draft.values[name],
         enabled: !locked,
+        style: notes
+            ? null
+            : const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
         keyboardType: notes
             ? TextInputType.multiline
             : TextInputType.numberWithOptions(decimal: name == 'feedKg'),
@@ -199,7 +203,7 @@ class _JournalState extends State<Journal> {
     children: [
       const Icon(
         Icons.check_circle_rounded,
-        color: Color(0xff286444),
+        color: KipEggColors.brandPrimaryInteractive,
         size: 64,
       ),
       const SizedBox(height: 16),
@@ -249,12 +253,21 @@ class _JournalState extends State<Journal> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xffffebc0),
+                        color: KipEggColors.warningBg,
                         borderRadius: BorderRadius.circular(12),
+                        border: const Border(
+                          left: BorderSide(
+                            color: KipEggColors.warningBorder,
+                            width: 4,
+                          ),
+                        ),
                       ),
                       child: Text(
                         draft.message!,
-                        style: const TextStyle(color: Color(0xff534018)),
+                        style: const TextStyle(
+                          color: KipEggColors.warningText,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ),
@@ -294,7 +307,12 @@ class _JournalState extends State<Journal> {
                       errorText: draft.errors['recordDate'],
                       errorMaxLines: 3,
                     ),
-                    child: Text(date ?? ''),
+                    child: Text(
+                      formatDisplayDate(date),
+                      style: const TextStyle(
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ),
                 field('eggsTotal', 'Huevos producidos'),

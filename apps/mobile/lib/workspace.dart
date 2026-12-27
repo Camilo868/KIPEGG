@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'draft.dart';
 import 'journal.dart';
+import 'theme.dart';
 
 class Workspace extends StatefulWidget {
   const Workspace({
@@ -57,12 +58,39 @@ class _WorkspaceState extends State<Workspace> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(['KipEgg', 'Registrar jornada', 'Más'][tab]),
+          title: tab == 0
+              ? const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    KipEggBrandMark(),
+                    SizedBox(width: 10),
+                    Text('KipEgg'),
+                  ],
+                )
+              : Text(['KipEgg', 'Registrar jornada', 'Más'][tab]),
           actions: [
             if (widget.demo)
-              const Padding(
-                padding: EdgeInsets.only(right: 16),
-                child: Text('Demo'),
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: KipEggColors.warningBg,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: KipEggColors.warningBorder),
+                  ),
+                  child: const Text(
+                    'Demo',
+                    style: TextStyle(
+                      color: KipEggColors.warningText,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
@@ -165,14 +193,17 @@ class _Home extends StatelessWidget {
       children: [
         Text(
           'Resumen de tu granja',
-          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: text.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: KipEggColors.brandPrimaryStrong,
+          ),
         ),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xff224D3F),
-            borderRadius: BorderRadius.circular(24),
+            color: KipEggColors.brandPrimary,
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -181,7 +212,7 @@ class _Home extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Icon(
                   Icons.agriculture_outlined,
-                  color: Color(0xffffd483),
+                  color: KipEggColors.brandAccent,
                   size: 32,
                 ),
               ),
@@ -190,14 +221,14 @@ class _Home extends StatelessWidget {
                 farm.name,
                 style: text.titleLarge?.copyWith(
                   color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 18),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xffffd483),
-                  foregroundColor: const Color(0xff243927),
+                  backgroundColor: KipEggColors.brandAccent,
+                  foregroundColor: KipEggColors.brandPrimaryStrong,
                 ),
                 onPressed: open,
                 icon: const Icon(Icons.add),
@@ -207,16 +238,36 @@ class _Home extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        Text('Lotes activos', style: text.titleMedium),
+        Text(
+          'Lotes activos',
+          style: text.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: KipEggColors.brandPrimaryStrong,
+          ),
+        ),
         const SizedBox(height: 8),
         for (final lot in lots)
           Card(
-            color: Colors.white,
-            elevation: 0,
             child: ListTile(
-              leading: const Icon(Icons.egg_alt_outlined),
-              title: Text(lot.code),
-              subtitle: Text('${lot.currentBirds} aves'),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
+              leading: const Icon(
+                Icons.egg_alt_outlined,
+                color: KipEggColors.brandPrimaryInteractive,
+              ),
+              title: Text(
+                lot.code,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                '${lot.currentBirds} aves',
+                style: const TextStyle(
+                  color: KipEggColors.textSecondary,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
             ),
           ),
       ],
