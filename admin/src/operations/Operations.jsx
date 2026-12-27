@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import DateField from '../components/DateField.jsx';
 import { ConnectionError } from '../dashboard/Dashboard.jsx';
 import { request } from '../dashboard/api.js';
-import { lastWeek } from '../dashboard/display.js';
+import { formatIsoDateRangeError, isIsoDate } from '../dashboard/dateFormat.js';
+import { lastWeek, showDate, showNumber } from '../dashboard/display.js';
 import { useQuery } from '../dashboard/useQuery.js';
 import { actionFor, modulePath, modules } from './modules.js';
 
@@ -12,9 +14,13 @@ const labels = {
   MAINTENANCE: 'Mantenimiento', OTHER: 'Otros',
 };
 
+const dateFields = new Set(['entryDate', 'recordDate', 'saleDate', 'expenseDate']);
+const numericFields = new Set(['currentBirds', 'eggsTotal', 'goodEggs', 'feedKg', 'mortality', 'produced', 'sold', 'available', 'amount', 'total']);
+
 function cell(field, value, farm, lots) {
   if (field === 'lotId') return lots.find((lot) => lot.id === value)?.code ?? value;
-  if (['amount', 'total'].includes(field)) return `${value} ${farm.currency}`;
+  if (dateFields.has(field)) return value ? showDate(value) : '—';
+  if (['amount', 'total'].includes(field)) return value == null ? '—' : `${showNumber(value)} ${farm.currency}`;
   if (field === 'active') return value ? 'Activo' : 'Inactivo';
   return Object.hasOwn(labels, value) ? labels[value] : value ?? '—';
 }
@@ -54,20 +60,26 @@ function ConfirmAction({ action, token, done, cancel }) {
     }
   }
 
+  const isDeactivate = action.label === 'Desactivar acceso';
+
   return <dialog ref={dialog} aria-labelledby="action-title" onCancel={(event) => {
     event.preventDefault();
     if (!busy) cancel();
   }}>
     <form className="action-form" onSubmit={confirm}>
       <h2 id="action-title">{action.label}</h2>
-      <p>Confirma el cambio para <strong>{action.target}</strong>.</p>
-      {!action.body && <label>Motivo<textarea value={reason} onChange={(event) => setReason(event.target.value)}
+      <p>
+        {isDeactivate
+          ? <>Esta acción retirará el acceso de <strong>{action.target}</strong> a la granja. Confirma solo si deseas continuar.</>
+          : <>Confirma el cambio para <strong>{action.target}</strong>.</>}
+      </p>
+      {!action.body && <label><span>Motivo</span><textarea value={reason} onChange={(event) => setReason(event.target.value)}
         maxLength={255} required readOnly={Boolean(pendingBody)} /></label>}
-      {error && <p role="alert" className="filter-error">{error}</p>}
+      {error && <p role="alert" aria-live="polite" className="filter-error">{error}</p>}
       <div className="action-buttons">
         <button type="button" className="secondary" onClick={cancel} disabled={busy} autoFocus>Cancelar</button>
-        <button type="submit" className="primary" disabled={busy || (!action.body && !reason.trim())}>
-          {busy ? 'Confirmando…' : 'Confirmar'}
+        <button type="submit" className={isDeactivate ? 'danger-btn' : 'primary'} disabled={busy || (!action.body && !reason.trim())}>
+          {busy ? 'Confirmando…' : isDeactivate ? 'Desactivar acceso' : 'Confirmar'}
         </button>
       </div>
     </form>
@@ -90,19 +102,19 @@ function ModuleRecords({ farm, module, token, filters, lots }) {
   const showActions = rows.some((row) => actionFor(farm, module, row));
 
   return <section className="panel operations-records">
-    {notice && <p role="status">{notice}</p>}
-    {rows.length === 0 ? <p role="status">No hay registros para la selección actual.</p> :
+    {notice && <p className="inline-notice" role="status" aria-live="polite">{notice}</p>}
+    {rows.length === 0 ? <p className="empty-state" role="status">No hay registros para la selección actual.</p> :
       <div className="operations-scroll">
         <table aria-label={module}>
           <thead><tr>
-            {fields.map(([field, name]) => <th key={field} scope="col">{name}</th>)}
+            {fields.map(([field, name]) => <th key={field} scope="col" className={numericFields.has(field) ? 'num' : undefined}>{name}</th>)}
             {showActions && <th scope="col">Acciones</th>}
           </tr></thead>
           <tbody>{rows.map((row) => {
             const rowAction = actionFor(farm, module, row);
             return <tr key={row.id ?? row.userId ?? `${row.lotId}:${row.grade}`}>
-              {fields.map(([field]) => <td key={field}>{cell(field, row[field], farm, lots)}</td>)}
-              {showActions && <td>{rowAction && <button className="secondary" onClick={() => setAction(rowAction)}>
+              {fields.map(([field]) => <td key={field} className={numericFields.has(field) || dateFields.has(field) ? 'num' : undefined}>{cell(field, row[field], farm, lots)}</td>)}
+              {showActions && <td>{rowAction && <button type="button" className="secondary action-trigger" onClick={() => setAction(rowAction)}>
                 {rowAction.label}
               </button>}</td>}
             </tr>;
@@ -129,20 +141,26 @@ function FilteredModule({ farm, token, module, lots }) {
   return <>
     {(config.period || config.cutoff) && <form className="dashboard-filters panel" onSubmit={(event) => {
       event.preventDefault();
-      if (config.period && draft.from > draft.to) {
-        setError('La fecha inicial debe ser anterior o igual a la fecha final.');
+      if (config.period) {
+        const validationError = formatIsoDateRangeError(draft.from, draft.to);
+        if (validationError) {
+          setError(validationError);
+          return;
+        }
+      } else if (!isIsoDate(draft.to)) {
+        setError('Ingresa una fecha de corte válida en formato DD/MM/AAAA.');
         return;
       }
       setError('');
       setFilters(draft);
     }}>
-      {config.period && <label>Desde<input name="from" type="date" value={draft.from} onChange={change} required /></label>}
-      <label>{config.cutoff ? 'Fecha de corte' : 'Hasta'}<input name="to" type="date" value={draft.to} onChange={change} required /></label>
-      {config.lot && <label>Lote<select name="lotId" value={draft.lotId} onChange={change}>
+      {config.period && <DateField label="Desde" name="from" value={draft.from} onChange={change} required />}
+      <DateField label={config.cutoff ? 'Fecha de corte' : 'Hasta'} name="to" value={draft.to} onChange={change} required />
+      {config.lot && <label><span>Lote</span><select name="lotId" value={draft.lotId} onChange={change}>
         {lots.map((lot) => <option key={lot.id} value={lot.id}>{lot.code}</option>)}
       </select></label>}
-      <button className="primary">Aplicar filtros</button>
-      {error && <p className="filter-error" role="alert">{error}</p>}
+      <button type="submit" className="primary">Aplicar filtros</button>
+      {error && <p className="filter-error" role="alert" aria-live="polite">{error}</p>}
     </form>}
     <ModuleRecords key={JSON.stringify(filters)} {...{ farm, module, token, filters, lots }} />
   </>;
