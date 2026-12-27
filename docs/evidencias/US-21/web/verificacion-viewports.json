@@ -1,0 +1,450 @@
+[
+  {
+    "variant": "antes",
+    "screen": "login",
+    "viewport": "360x640",
+    "innerWidth": 360,
+    "innerHeight": 640,
+    "documentScrollWidth": 360,
+    "bodyScrollWidth": 360,
+    "documentScrollHeight": 640,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "dashboard",
+    "viewport": "360x640",
+    "innerWidth": 360,
+    "innerHeight": 640,
+    "documentScrollWidth": 360,
+    "bodyScrollWidth": 360,
+    "documentScrollHeight": 2557,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "reportes",
+    "viewport": "360x640",
+    "innerWidth": 360,
+    "innerHeight": 640,
+    "documentScrollWidth": 360,
+    "bodyScrollWidth": 360,
+    "documentScrollHeight": 1996,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "usuarios-dialogo",
+    "viewport": "360x640",
+    "innerWidth": 360,
+    "innerHeight": 640,
+    "documentScrollWidth": 360,
+    "bodyScrollWidth": 360,
+    "documentScrollHeight": 720,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "usuarios-dialogo",
+    "viewport": "360x640",
+    "interactive": {
+      "bad": []
+    }
+  },
+  {
+    "variant": "antes",
+    "screen": "login",
+    "viewport": "375x667",
+    "innerWidth": 375,
+    "innerHeight": 667,
+    "documentScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "documentScrollHeight": 667,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "dashboard",
+    "viewport": "375x667",
+    "innerWidth": 375,
+    "innerHeight": 667,
+    "documentScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "documentScrollHeight": 1735,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "reportes",
+    "viewport": "375x667",
+    "innerWidth": 375,
+    "innerHeight": 667,
+    "documentScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "documentScrollHeight": 1996,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "usuarios-dialogo",
+    "viewport": "375x667",
+    "innerWidth": 375,
+    "innerHeight": 667,
+    "documentScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "documentScrollHeight": 720,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "usuarios-dialogo",
+    "viewport": "375x667",
+    "interactive": {
+      "bad": []
+    }
+  },
+  {
+    "variant": "antes",
+    "screen": "login",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "documentScrollWidth": 768,
+    "bodyScrollWidth": 768,
+    "documentScrollHeight": 1024,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "dashboard",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "documentScrollWidth": 768,
+    "bodyScrollWidth": 768,
+    "documentScrollHeight": 1490,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "reportes",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "documentScrollWidth": 768,
+    "bodyScrollWidth": 768,
+    "documentScrollHeight": 1494,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "usuarios-dialogo",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "documentScrollWidth": 768,
+    "bodyScrollWidth": 768,
+    "documentScrollHeight": 1024,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "usuarios-dialogo",
+    "viewport": "768x1024",
+    "interactive": {
+      "bad": []
+    }
+  },
+  {
+    "variant": "antes",
+    "screen": "login",
+    "viewport": "1366x768",
+    "innerWidth": 1366,
+    "innerHeight": 768,
+    "documentScrollWidth": 1366,
+    "bodyScrollWidth": 1366,
+    "documentScrollHeight": 768,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "dashboard",
+    "viewport": "1366x768",
+    "innerWidth": 1366,
+    "innerHeight": 768,
+    "documentScrollWidth": 1366,
+    "bodyScrollWidth": 1366,
+    "documentScrollHeight": 991,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "reportes",
+    "viewport": "1366x768",
+    "innerWidth": 1366,
+    "innerHeight": 768,
+    "documentScrollWidth": 1366,
+    "bodyScrollWidth": 1366,
+    "documentScrollHeight": 1372,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "usuarios-dialogo",
+    "viewport": "1366x768",
+    "innerWidth": 1366,
+    "innerHeight": 768,
+    "documentScrollWidth": 1366,
+    "bodyScrollWidth": 1366,
+    "documentScrollHeight": 768,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "antes",
+    "screen": "usuarios-dialogo",
+    "viewport": "1366x768",
+    "interactive": {
+      "bad": []
+    }
+  },
+  {
+    "variant": "despues",
+    "screen": "login",
+    "viewport": "360x640",
+    "innerWidth": 360,
+    "innerHeight": 640,
+    "documentScrollWidth": 360,
+    "bodyScrollWidth": 360,
+    "documentScrollHeight": 640,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "dashboard",
+    "viewport": "360x640",
+    "innerWidth": 360,
+    "innerHeight": 640,
+    "documentScrollWidth": 360,
+    "bodyScrollWidth": 360,
+    "documentScrollHeight": 2341,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "reportes",
+    "viewport": "360x640",
+    "innerWidth": 360,
+    "innerHeight": 640,
+    "documentScrollWidth": 360,
+    "bodyScrollWidth": 360,
+    "documentScrollHeight": 1986,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "usuarios-dialogo",
+    "viewport": "360x640",
+    "innerWidth": 360,
+    "innerHeight": 640,
+    "documentScrollWidth": 360,
+    "bodyScrollWidth": 360,
+    "documentScrollHeight": 640,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "usuarios-dialogo",
+    "viewport": "360x640",
+    "interactive": {
+      "bad": []
+    }
+  },
+  {
+    "variant": "despues",
+    "screen": "login",
+    "viewport": "375x667",
+    "innerWidth": 375,
+    "innerHeight": 667,
+    "documentScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "documentScrollHeight": 667,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "dashboard",
+    "viewport": "375x667",
+    "innerWidth": 375,
+    "innerHeight": 667,
+    "documentScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "documentScrollHeight": 2302,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "reportes",
+    "viewport": "375x667",
+    "innerWidth": 375,
+    "innerHeight": 667,
+    "documentScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "documentScrollHeight": 1986,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "usuarios-dialogo",
+    "viewport": "375x667",
+    "innerWidth": 375,
+    "innerHeight": 667,
+    "documentScrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "documentScrollHeight": 667,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "usuarios-dialogo",
+    "viewport": "375x667",
+    "interactive": {
+      "bad": []
+    }
+  },
+  {
+    "variant": "despues",
+    "screen": "login",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "documentScrollWidth": 768,
+    "bodyScrollWidth": 768,
+    "documentScrollHeight": 1024,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "dashboard",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "documentScrollWidth": 768,
+    "bodyScrollWidth": 768,
+    "documentScrollHeight": 1509,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "reportes",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "documentScrollWidth": 768,
+    "bodyScrollWidth": 768,
+    "documentScrollHeight": 1712,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "usuarios-dialogo",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "documentScrollWidth": 768,
+    "bodyScrollWidth": 768,
+    "documentScrollHeight": 1024,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "usuarios-dialogo",
+    "viewport": "768x1024",
+    "interactive": {
+      "bad": []
+    }
+  },
+  {
+    "variant": "despues",
+    "screen": "login",
+    "viewport": "1366x768",
+    "innerWidth": 1366,
+    "innerHeight": 768,
+    "documentScrollWidth": 1366,
+    "bodyScrollWidth": 1366,
+    "documentScrollHeight": 768,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "dashboard",
+    "viewport": "1366x768",
+    "innerWidth": 1366,
+    "innerHeight": 768,
+    "documentScrollWidth": 1366,
+    "bodyScrollWidth": 1366,
+    "documentScrollHeight": 969,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "reportes",
+    "viewport": "1366x768",
+    "innerWidth": 1366,
+    "innerHeight": 768,
+    "documentScrollWidth": 1366,
+    "bodyScrollWidth": 1366,
+    "documentScrollHeight": 1366,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "usuarios-dialogo",
+    "viewport": "1366x768",
+    "innerWidth": 1366,
+    "innerHeight": 768,
+    "documentScrollWidth": 1366,
+    "bodyScrollWidth": 1366,
+    "documentScrollHeight": 768,
+    "offenders": [],
+    "offenderCount": 0
+  },
+  {
+    "variant": "despues",
+    "screen": "usuarios-dialogo",
+    "viewport": "1366x768",
+    "interactive": {
+      "bad": []
+    }
+  }
+]
