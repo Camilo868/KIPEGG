@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import DateField from '../components/DateField.jsx';
 import { dashboardPath } from './api.js';
+import { formatIsoDateRangeError } from './dateFormat.js';
 import { lastWeek, noticeFor, showDate, showNumber, showPeriod } from './display.js';
 import { useQuery } from './useQuery.js';
 
@@ -80,8 +82,9 @@ export default function Dashboard({ farm, token }) {
 
   function applyFilters(event) {
     event.preventDefault();
-    if (draft.from > draft.to) {
-      setFilterError('La fecha inicial debe ser anterior o igual a la fecha final.');
+    const validationError = formatIsoDateRangeError(draft.from, draft.to);
+    if (validationError) {
+      setFilterError(validationError);
       return;
     }
     setFilterError('');
@@ -90,14 +93,14 @@ export default function Dashboard({ farm, token }) {
 
   return <>
     <form className="dashboard-filters panel" onSubmit={applyFilters}>
-      <label>Desde<input type="date" name="from" value={draft.from} onChange={change} required /></label>
-      <label>Hasta<input type="date" name="to" value={draft.to} onChange={change} required /></label>
-      <label>Lote<select name="lotId" value={draft.lotId} onChange={change} disabled={lots.loading}>
+      <DateField label="Desde" name="from" value={draft.from} onChange={change} required />
+      <DateField label="Hasta" name="to" value={draft.to} onChange={change} required />
+      <label><span>Lote</span><select name="lotId" value={draft.lotId} onChange={change} disabled={lots.loading}>
         <option value="">Todos los lotes</option>
         {lots.data?.map((lot) => <option key={lot.id} value={lot.id}>{lot.code}</option>)}
       </select></label>
-      <button className="primary">Aplicar filtros</button>
-      {filterError && <p className="filter-error" role="alert">{filterError}</p>}
+      <button type="submit" className="primary">Aplicar filtros</button>
+      {filterError && <p className="filter-error" role="alert" aria-live="polite">{filterError}</p>}
     </form>
     {lots.error && <ConnectionError error={lots.error} retry={retryLots}>No se pudo cargar la lista de lotes.</ConnectionError>}
     <Results key={JSON.stringify(filters)} {...{ farm, token, filters }} />
